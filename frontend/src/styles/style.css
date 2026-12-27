@@ -419,3 +419,51 @@ html[data-theme="dark"] .lang-switch button { color: #a9c2ad; }
 html[data-theme="dark"] .icon-btn { color: #e8f2e9; }
 html[data-theme="dark"] .map-legend { background: rgba(16,32,24,.96); }
 html[data-theme="dark"] .map-legend button { color: #e8f2e9; }
+
+/* Satellite field health: MAIN panel, big % + bars + which place */
+.brand-right { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.theme-toggle { color: #b7791f; }
+html[data-theme="dark"] .theme-toggle { color: #ffd166; }
+.sat-gps-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.sat-gps-msg { margin: 8px 2px 0; font-size: 13.5px; }
+.sat-health-card { margin-top: 14px; padding: 16px; border: 2px solid #bfe3c6; }
+.sat-health-head { display: flex; align-items: center; gap: 8px; font-size: 19px;
+  color: #14532d; margin-bottom: 12px; }
+.sat-health-top { display: flex; align-items: center; gap: 16px; }
+.sat-ring { width: 96px; height: 96px; flex: none; margin: 0; }
+.sat-ring b { width: 76px; height: 76px; font-size: 24px; }
+.sat-health-title { font-size: 14px; font-weight: 700; color: #5f7263; }
+.sat-health-word { font-size: 30px; font-weight: 800; color: #178a3c; line-height: 1.15; }
+.sat-stack { display: flex; height: 16px; border-radius: 999px; overflow: hidden;
+  margin: 16px 0 8px; background: #e3efe0; }
+.sat-stack span { display: block; height: 100%; }
+.sat-bar-row { display: flex; align-items: center; gap: 10px; width: 100%;
+  border: 0; background: none; padding: 7px 0; cursor: pointer; text-align: left; }
+.sat-bar-lab { width: 38%; font-size: 14.5px; font-weight: 600; color: #243528;
+  display: flex; align-items: center; gap: 7px; }
+.sat-bar-lab i { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.sat-bar-track { flex: 1; height: 12px; border-radius: 999px; background: #e8f0e4;
+  overflow: hidden; }
+.sat-bar-fill { display: block; height: 100%; border-radius: 999px; }
+.sat-bar-pct { width: 52px; text-align: right; font-size: 19px; color: #101c13; }
+.sat-place { margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+  font-size: 15.5px; line-height: 1.55; }
+.sat-place.bad { background: #fdecea; color: #7a1f1a; border: 1.5px solid #f3b8b3; }
+.sat-place.good { background: #e9f6e8; color: #14532d; border: 1.5px solid #bfe3c6; }
+.sat-analysing { font-size: 16px; padding: 10px 0; }
+.sat-analyse-box { position: absolute; left: 25%; top: 25%; width: 50%; height: 50%;
+  border: 2.5px dashed rgba(255,255,255,.95); border-radius: 10px;
+  pointer-events: none; box-shadow: 0 0 0 1px rgba(20,83,45,.45); }
+.sat-analyse-box span { position: absolute; top: -11px; left: 8px; background: #14532d;
+  color: #fff; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.sat-pin-bad { filter: drop-shadow(0 0 7px rgba(229,57,53,.95)); }
+.sat-pin-good { filter: drop-shadow(0 0 7px rgba(34,164,71,.95)); }
+html[lang="ta"] .sat-bar-lab { font-size: 13.5px; line-height: 1.5; }
+html[lang="ta"] .sat-place { line-height: 1.75; }
+html[data-theme="dark"] .sat-health-card { background: #16261b; border-color: #2e5c3e; }
+html[data-theme="dark"] .sat-health-head, html[data-theme="dark"] .sat-bar-lab,
+html[data-theme="dark"] .sat-bar-pct { color: #f2f8f2; }
+html[data-theme="dark"] .sat-health-title { color: #a9c2ad; }
+html[data-theme="dark"] .sat-bar-track, html[data-theme="dark"] .sat-stack { background: #0f1f15; }
+html[data-theme="dark"] .sat-place.bad { background: #3a1d1a; color: #ffc9c4; border-color: #7a3a34; }
+html[data-theme="dark"] .sat-place.good { background: #17301f; color: #c9ecd0; border-color: #2e5c3e; }

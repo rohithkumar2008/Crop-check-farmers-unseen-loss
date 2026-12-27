@@ -513,6 +513,13 @@ function leafPresenceGate(features, plantResults, riceResults) {
 
 // combineDetection(features, plantResults, riceResults): raw result
 // lists from both models. Old single mapped-model call still works.
+// Hand in frame: skin fills the centre and green leaf does not.
+// (Brown diseased spots alone also match skin colour, so centre
+// green must be low - a spotted leaf filling the centre is no hand.)
+function handInFrame(features) {
+  return (features.centreSkin || 0) >= 35 &&
+    (features.centreGreen === undefined || features.centreGreen < 30);
+}
 function combineDetection(features, plantResults, riceResults) {
   // Unwanted photo (face/object/blank): no crop, no disease, no result.
   const gate = leafPresenceGate(features, plantResults, riceResults);
@@ -608,7 +615,9 @@ function combineDetection(features, plantResults, riceResults) {
           sumScores(plantResults, "Bell Pepper") < 0.55 &&
           sumScores(riceResults, "Rice___") +
           sumScores(riceResults, "Corn___") < 0.4);
-      if (unsure) confidence = Math.min(confidence, cropMargin < 10 ? 62 : 68);
+      if (handInFrame(features)) {
+        unsure = true; confidence = Math.min(confidence, 62);
+      } else if (unsure) confidence = Math.min(confidence, cropMargin < 10 ? 62 : 68);
     }
     return {
       part: "stem", partProbability: partPct, unsure, secondCrop, cropMargin,
@@ -657,6 +666,23 @@ function combineDetection(features, plantResults, riceResults) {
         sumScores(plantResults, "Tomato") < 0.6) {
       crop = "chilli"; broadUnsure = true;
     }
+    // Hand-held photo guard (paddy panicle in hand was Banana 95%):
+    // skin/hand background must not push banana, and confidence is
+    // never 95-100 with a hand in frame. Yellow grain + thin strands
+    // + rice/wheat model support + green leaf = paddy panicle, even
+    // if the trained layer / corn agreement said banana or maize.
+    // Dry maize cob is excluded by low green %. Genuine banana in
+    // hand stays banana but capped unsure (banana has no AI model).
+    const handPresent = handInFrame(features);
+    const riceWheat = sumScores(riceResults, "Rice___") +
+      sumScores(riceResults, "Wheat___");
+    let handUnsure = handPresent, handSecondCrop = null;
+    if (handPresent && !broadLeaf && features.green >= 18 &&
+        features.yellow >= 10 && (features.transRow || 0) >= 8 &&
+        riceWheat >= 0.35 && crop !== "paddy") {
+      handSecondCrop = crop;
+      crop = "paddy";
+    }
     let diseaseId = colour.diseaseId, label = null, labelScore = 0;
     const match = { tomato: "Tomato", chilli: "Bell Pepper",
       maize: "Corn (Maize)", paddy: "Rice___" }[crop];
@@ -678,22 +704,31 @@ function combineDetection(features, plantResults, riceResults) {
     // are NOT fully sure: cap confidence and ask farmer to confirm
     // the crop instead of showing a confident wrong answer.
     const ranked = Object.entries(guess.probs).sort((a, b) => b[1] - a[1]);
-    const secondCrop = ranked[1][0];
-    const margin = ranked[0][1] - ranked[1][1];
+    const secondCrop = handSecondCrop ||
+      ranked.find(([c]) => c !== crop)[0];
+    const margin = Math.abs((guess.probs[crop] || 0) -
+      (guess.probs[secondCrop] || 0));
     const plantSupport = sumScores(plantResults, "Tomato") +
       sumScores(plantResults, "Corn (Maize)") +
       sumScores(plantResults, "Bell Pepper");
     const riceSupport = sumScores(riceResults, "Rice___") +
       sumScores(riceResults, "Corn___");
     const bananaPaddyPair = [crop, secondCrop].sort().join() === "banana,paddy";
-    const unsure = broadUnsure || (crop === "maize" &&
-      sumScores(plantResults, "Corn (Maize)") < 0.2) ||
+    const modelsWeak = (!plantResults[0] || plantResults[0].score < 0.35) &&
+      (!riceResults[0] || riceResults[0].score < 0.35);
+    const unsure = broadUnsure || handUnsure || modelsWeak ||
+      (crop === "maize" && sumScores(plantResults, "Corn (Maize)") < 0.2) ||
       (!cornAgree && (margin < 0.25 || (bananaPaddyPair && margin < 0.4) ||
-      (crop === "banana" && plantSupport < 0.3 && riceSupport < 0.3)));
+      // Banana wins by elimination (no banana AI model): never
+      // confident unless other-crop model support is also strong.
+      (crop === "banana" && plantSupport < 0.55 && riceSupport < 0.4)));
     let confidence = Math.max(58, Math.min(96, Math.round(
-      56 + guess.probability * 36 + (agree ? 4 : 0))));
-    if (unsure) confidence = Math.min(confidence, margin < 0.1 ? 62 : 68);
-    const cropPct = Math.round(guess.probability * 100);
+      56 + (guess.probs[crop] || 0) * 36 + (agree ? 4 : 0))));
+    if (unsure) confidence = Math.min(confidence,
+      (margin < 0.1 || handPresent) ? 62 : 68);
+    // Displayed crop % follows the same honest cap (never 100%).
+    const cropPct = Math.min(unsure ? 68 : 96,
+      Math.round((guess.probs[crop] || 0) * 100));
     return {
       part: "leaf", partProbability: partPct,
       crop, diseaseId, symptoms: colour.symptoms, confidence,
@@ -715,8 +750,11 @@ function combineDetection(features, plantResults, riceResults) {
   if (model) {
     const agree = model.diseaseId === colour.diseaseId;
     // Clear model + colour agreement = high %, still capped at 96.
-    const confidence = Math.max(62, Math.min(96, Math.round(
+    let confidence = Math.max(62, Math.min(96, Math.round(
       60 + model.total * 45 + (agree ? 10 : 0) + Math.min(8, colour.strength / 12))));
+    if (handInFrame(features)) {
+      confidence = Math.min(confidence, 68); // hand in frame: not fully sure
+    }
     return {
       part: "leaf", partProbability: partPct,
       crop: model.crop, diseaseId: model.diseaseId,

@@ -30,6 +30,8 @@ const ICONS = {
   drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
   cloud: '<path d="M7 18a4.5 4.5 0 1 1 .8-8.9A5.5 5.5 0 0 1 18.5 11 3.8 3.8 0 0 1 17.5 18zM8 21l.7-2m4 .5.7-2m4 .5.7-2"/>',
   shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
   speaker: '<path d="M4 10v4h3l5 4V6l-5 4zM15.5 9.5a4 4 0 0 1 0 5m2.5-8a7.5 7.5 0 0 1 0 11"/>',
 };
 function icon(name, size) {
@@ -39,11 +41,25 @@ function icon(name, size) {
 }
 const LOGO = `<span class="logo-badge">${icon("leaf", 20)}</span>`;
 
-// Top row like design screen 1: logo + Crop Check ... bell
+// Dark/light toggle, topmost right corner on every screen.
+// Synced with Settings theme choice; saved on the phone.
+function themeToggleBtn() {
+  const dark = typeof THEME !== "undefined" && THEME === "dark";
+  return `<button class="icon-btn theme-toggle" onclick="toggleTheme()"
+    aria-label="${dark ? t("lightMode") : t("darkMode")}"
+    title="${dark ? t("lightMode") : t("darkMode")}">${icon(dark ? "sun" : "moon", 23)}</button>`;
+}
+function toggleTheme() {
+  setTheme(THEME === "dark" ? "light" : "dark"); // re-renders, settings stay synced
+}
+// Top row like design screen 1: logo + Crop Check ... bell + theme
 function brandBar() {
   return `<div class="brand-bar">
     <button class="brand-left" onclick="go('home')">${LOGO}<span>Crop Check</span></button>
-    <button class="icon-btn" onclick="go('history')" aria-label="Alerts">${icon("bell", 23)}<i class="dot-red"></i></button>
+    <span class="brand-right">
+      <button class="icon-btn" onclick="go('history')" aria-label="Alerts">${icon("bell", 23)}<i class="dot-red"></i></button>
+      ${themeToggleBtn()}
+    </span>
   </div>`;
 }
 // Centered title row like design screens 2 and 3.
@@ -51,7 +67,10 @@ function screenHead(title, rightIcon, rightPage) {
   return `<div class="screen-head">
     <button class="icon-btn" onclick="go('home')" aria-label="Back">‹</button>
     <h1>${title}</h1>
-    <button class="icon-btn" onclick="go('${rightPage}')" aria-label="${rightIcon}">${icon(rightIcon, 22)}</button>
+    <span class="brand-right">
+      <button class="icon-btn" onclick="go('${rightPage}')" aria-label="${rightIcon}">${icon(rightIcon, 22)}</button>
+      ${themeToggleBtn()}
+    </span>
   </div>`;
 }
 

@@ -29,8 +29,9 @@ function pageLocation() {
       <select id="fieldPick">${options}</select>
       <p id="locMsg" class="muted"></p>
     </div>
-    <button class="big-btn" onclick="openField()">${t("showMap")}</button>
-    <button class="big-btn alt" onclick="useGps()">${t("useGps")}</button>
+    <button class="big-btn sat-gps-btn" onclick="useGps()">${icon("pin", 20)} ${t("useGpsAnalyse")}</button>
+    <p class="muted sat-gps-msg">${t("gpsStandHint")}</p>
+    <button class="big-btn alt" onclick="openField()">${t("showMap")}</button>
     <div class="card">
       <h3 class="card-title">${icon("leaf", 20)} ${t("aboutApp")}</h3>
       <p class="muted" style="font-size:15px">${t("aboutText")}</p>
@@ -41,19 +42,28 @@ function openField() {
   const byVillage = getFields().find((f) => f.village.toLowerCase() === typed);
   const picked = getField(document.getElementById("fieldPick").value);
   state.field = byVillage || picked;
+  state.coords = null; // typed village: analyse that village, not old GPS
   go("satellite");
 }
+// Farmer stands in the land and turns on GPS: satellite tiles centre
+// on the exact GPS coords and that land area is analysed.
 function useGps() {
-  const msg = document.getElementById("locMsg");
-  if (!navigator.geolocation) { msg.textContent = t("gpsOff"); return; }
-  msg.textContent = t("finding");
+  const msg = document.getElementById("satGpsMsg") ||
+    document.getElementById("locMsg");
+  const say = (text) => { if (msg) msg.textContent = text; };
+  if (!navigator.geolocation) { say(t("gpsDeniedVillage")); return; }
+  say(t("finding"));
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      msg.textContent = `${t("yourPlace")}: ${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)} — ${t("gpsNear")}`;
       state.coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
       weatherCache = null; // weather for the new GPS place
-      state.field = getFields()[0];
-      setTimeout(() => go("satellite"), 900);
+      say(`${t("yourLandGps")}: ${pos.coords.latitude.toFixed(4)}, ` +
+        `${pos.coords.longitude.toFixed(4)} — ${t("gpsAnalysingLand")}`);
+      setTimeout(() => go("satellite"), 600);
     },
-    () => { msg.textContent = t("gpsOff"); });
+    () => { // GPS denied: clear message + village typing fallback
+      say(t("gpsDeniedVillage"));
+      if (state.page === "satellite") setTimeout(() => go("location"), 1600);
+    },
+    { enableHighAccuracy: true, timeout: 15000 });
 }

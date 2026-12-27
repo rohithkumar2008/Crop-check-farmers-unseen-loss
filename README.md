@@ -89,13 +89,39 @@ crop-check/
 - Nivitha K — co-presenter, screenshots and user notes
 
 ## Honest demo limits
-This is a hackathon prototype. The satellite screen shows a real
-satellite image of the entered/GPS location from Esri World Imagery
-tiles (free, attribution shown in app; latest available image, not
-live real-time video), with sample NDVI zone guidance overlaid;
-offline it falls back to a labelled sample image. Most satellite
-zones are sample data (field-4 uses Nittin's real Sentinel-2 grid
-data, see below), and it is not a live satellite health service.
+This is a hackathon prototype. The satellite screen's main panel is
+Satellite Field Health: big overall health % plus healthy /
+moderate / needs-attention-dry / other land percentages with bars,
+measured in the browser from the colours of the real Esri World
+Imagery tiles (free, attribution shown in app, CORS verified;
+latest available image, not live real-time video). The centre 50%
+land area in the dashed box is analysed pixel by pixel (strong
+green = healthy, light green/yellow = moderate, dry brown = needs
+attention, grey/blue = soil/built/water); percentages add to 100
+and health score weights vegetation classes. A 3x3 grid over that
+area names which place is unhealthy (e.g. north-east side,
+top-right) with a red pin on the map and "go to that place and
+take a leaf photo there", and which place is healthy. This is
+estimated from satellite image colours, not exact NDVI. Farmer
+flow: stand in the land, tap "Use My Location — Analyse My Land",
+GPS centres tiles on the exact coords; GPS denied shows a clear
+message with village-name typing fallback. Field-4 keeps its real
+Sentinel-2 NDVI percentages (Nittin, see below) as the main panel.
+Offline it falls back to labelled sample percentages/image. It is
+not a live satellite health service. Real-tile check 27 Dec 2026
+(zoom 16, centre 50%): Bodinayakanur town healthy 0 / moderate 67
+/ needs 10 / other 23 (health 43, dry-season olive colours),
+Thanjavur grid 34/53/9/4 (health 63), Cumbum valley 67/27/1/5
+(health 84). Dark/light theme toggle is in the top-right corner
+(sun/moon) on every screen and in Settings, saved on the phone.
+Hand-held photos: skin/hand in the centre caps confidence at 62%
+and marks not-fully-sure; a yellow-grain paddy panicle in hand
+(green + thin strands + rice/wheat model support) is detected as
+paddy, not banana (regression: was Banana Leaf Spot 95%, now
+Paddy unsure 62% on the extracted screenshot photo). Banana wins
+by elimination (no banana AI model), so banana results are capped
+at 68% unless other-crop model support is strong; displayed crop
+% is capped the same way, never 100%.
 Weather uses the free Open-Meteo API (temperature, humidity, rain
 chance) in the frontend weather card and backend spray-timing
 advice. Settings has English/Tamil language and Light/Dark theme,

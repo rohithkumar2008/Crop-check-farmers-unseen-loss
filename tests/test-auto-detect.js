@@ -429,6 +429,34 @@ check("colour disease guard: spot 0% green leaf is healthy",
 // Thin vs broad texture features from synthetic pixels.
 const striped = analyseLeafPixels(makePixels(
   [[GREEN, 0.5], [WHITE, 0.5]], 60, 60), 60, 60);
+// Paddy panicle IN HAND regression (Mr Rohith screenshot 27 Dec):
+// was Banana leaf Leaf Spot 95%. Extracted photo features + real
+// model outputs: skin 36%, centre skin 70%, green 37%, yellow 23%,
+// rice Rice+Wheat 54%. Must be paddy/unsure capped, never banana 95.
+const paddyHandPanicle = combineDetection(
+  { green: 37, yellow: 23, brown: 16, white: 1, dark: 9, coverage: 76,
+    spotAreas: 26, elongation: 1.4, centreGreen: 2, centreSkin: 70,
+    skin: 36, sat: 57, edge: 4.4, vedge: 1, gstd: 18, colPeak: 22,
+    rowPeak: 17, transRow: 10.6, transCol: 9.8, greenBlob: 21 },
+  [{ label: "Tomato with Bacterial Spot", score: 0.29 },
+   { label: "Corn (Maize) with Cercospora and Gray Leaf Spot", score: 0.16 },
+   { label: "Corn (Maize) with Northern Leaf Blight", score: 0.11 },
+   { label: "Bell Pepper with Bacterial Spot", score: 0.06 }],
+  [{ label: "Wheat___Brown_Rust", score: 0.30 },
+   { label: "Rice___Leaf_Blast", score: 0.24 },
+   { label: "Corn___Common_Rust", score: 0.16 },
+   { label: "Corn___Gray_Leaf_Spot", score: 0.14 },
+   { label: "Invalid", score: 0.08 }]);
+check("paddy panicle in hand not confident banana (cap 62, unsure)",
+  paddyHandPanicle.rejected !== true &&
+  paddyHandPanicle.crop === "paddy" &&
+  paddyHandPanicle.unsure === true &&
+  paddyHandPanicle.confidence <= 62 &&
+  (paddyHandPanicle.cropProbability || 0) <= 68);
+// Banana by elimination (no banana model) is never 95% confident.
+check("banana by elimination capped unsure, never 95%",
+  bananaDetect.crop !== "banana" || bananaDetect.confidence <= 68);
+
 check("texture features present (transitions + green blob)",
   striped.transRow !== undefined && striped.greenBlob !== undefined);
 
