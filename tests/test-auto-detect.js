@@ -100,7 +100,7 @@ check("offline fallback still auto-detects",
 // Our trained crop layer, real recorded model outputs 27 Dec 2026.
 // Paddy photo: plant model wrongly says maize 98%, rice model says
 // Rice Brown Spot ~100% -> trained layer must pick paddy (old pipeline
-// got paddy 0/100; trained layer cross-check was paddy 95/100).
+// got paddy 0/100; retrained with Nittin data, cross-check paddy 100/100).
 const paddyFeatures = { green: 67, yellow: 13, brown: 2, white: 0, dark: 0,
   coverage: 82, elongation: 1, spotAreas: 4, aspect: 1 };
 const paddyPlant = [{ label: "Corn (Maize) with Northern Leaf Blight", score: 0.978 },
@@ -112,7 +112,7 @@ check("trained layer picks paddy, not maize",
 const paddyDetect = combineDetection(paddyFeatures, paddyPlant, paddyRice);
 check("paddy auto-detected with leaf-spot disease",
   paddyDetect.crop === "paddy" && paddyDetect.diseaseId === "leaf-spot" &&
-  paddyDetect.basis_en.includes("274 labelled"));
+  paddyDetect.basis_en.includes("394 labelled"));
 // Banana photo (sigatoka): neither model has banana; trained layer
 // learned the pattern (cross-check banana 61/64, old pipeline 0/64).
 const bananaFeatures = { green: 12, yellow: 28, brown: 29, white: 2, dark: 12,

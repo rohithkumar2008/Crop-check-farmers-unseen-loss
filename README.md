@@ -21,7 +21,7 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    pretrained AI models in the browser (Transformers.js, no key:
    MobileNetV2 PlantVillage for tomato/maize/chilli and a ViT crop
    model for paddy/maize) plus our own trained crop layer (trained on
-   274 labelled leaf photos) and leaf colour/shape analysis. Stem
+   394 labelled leaf photos, incl. Nittin dataset) and leaf colour/shape analysis. Stem
    detection uses our own trained leaf-vs-stem part layer (trained on
    406 labelled leaf/stem photos) plus stem colour/texture rules for
    stem rot, bacterial wilt, stem borer damage and healthy stem; if
@@ -89,18 +89,29 @@ crop-check/
 - Nivitha K — co-presenter, screenshots and user notes
 
 ## Honest demo limits
-This is a hackathon prototype. Satellite zones are sample data, and it is
-not a live satellite health service. Leaf checking uses two pretrained
+This is a hackathon prototype. Most satellite zones are sample data (field-4 uses Nittin's real
+Sentinel-2 grid data, see below), and it is not a live satellite
+health service. Leaf checking uses two pretrained
 AI models in the browser (not trained by us): MobileNetV2 PlantVillage
 (tomato, maize, bell pepper/chilli) and a ViT crop model
 (cabrel09/crop_leaf_disease_detector, MIT; rice/paddy and maize).
 On top of them, **we trained our own small crop layer** (logistic
-regression in `frontend/src/components/auto-detect.js`) on 274 labelled
-leaf photos from public Hugging Face datasets (banana 64, paddy 100,
-tomato 40, maize 36, chilli 34). In 5-fold cross-check it picked the
-correct crop in 266/274 photos (97%: banana 61/64, paddy 95/100,
-tomato 40/40, maize 36/36, chilli 34/34), and the disease category in
-230/274. Dataset photos are cleaner than real field photos, so field
+regression in `frontend/src/components/auto-detect.js`) on 394 labelled
+leaf photos: public Hugging Face datasets (banana 64, paddy 100,
+tomato 40, maize 36, chilli 34) plus **120 labelled tomato leaf
+photos from teammate Nittin's dataset** (20 each: bacterial spot,
+early blight, late blight, leaf mold, yellow leaf curl virus,
+healthy; source PlantVillage). Before adding Nittin's data the layer
+scored 266/274 (97%) in 5-fold cross-check and 119/120 crop /
+112/120 exact disease on Nittin's photos; retrained on all 394, the
+5-fold cross-check is **393/394 crop correct (99.7%**: tomato
+160/160, banana 63/64, paddy 100/100, chilli 34/34, maize 36/36).
+Nittin's satellite data is also integrated: real Copernicus
+Sentinel-2 L2A grid data (30 Nov 2026, Thanjavur area, 100 grid
+cells, mean NDVI 0.61, mean NDMI 0.22) is field-4 in
+`database/sample-data/` with attribution. Grid cells are image
+tiles, not verified farm boundaries, and low NDVI is a stress
+warning, not a disease diagnosis. Dataset photos are cleaner than real field photos, so field
 accuracy will be lower; the farmer can correct the crop on the result
 screen if it is wrong. Banana disease still comes from leaf colour
 analysis (no free banana model we could verify in the browser).

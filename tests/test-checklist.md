@@ -48,3 +48,15 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] Temperature in backend: humidity 80%+ raises seriousness, rain
       chance 60%+ says do not spray today, temperature 38°C+ gives heat
       stress water advice; result shows backend weather note.
+
+## Nittin dataset tests (from his test checklist workbook)
+- [ ] Healthy tomato leaf photo → healthy prediction (held-out image).
+- [ ] Bacterial spot / early blight / late blight / leaf mold /
+      yellow leaf curl tomato photos → expected disease class.
+- [ ] Low NDVI sample (field-4, Nittin Sentinel-2 data) → possible
+      stress advice, not confirmed disease.
+- [ ] Low NDMI sample → check moisture / irrigation advice.
+- [ ] Missing satellite data → unavailable/sample message, no false result.
+- [ ] Invalid or blurry image → low confidence / request clearer photo.
+- [ ] Unsupported crop/disease photo → uncertainty shown, correction chips work.
+- [ ] Field coordinates: Thanjavur area field-4 selected from location list.

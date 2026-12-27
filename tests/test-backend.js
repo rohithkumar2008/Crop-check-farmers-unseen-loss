@@ -24,7 +24,10 @@ function check(name, condition) {
 }
 
 // Fields come from the backend logic layer.
-check("3 sample fields load", getFields().length === 3);
+check("4 fields load incl. Nittin satellite field", getFields().length === 4);
+check("Nittin Sentinel-2 field zones add to 100",
+  Object.values(getField("field-4").zones).reduce((a, b) => a + b, 0) === 100 &&
+  getField("field-4").satellite_date === "2026-11-30");
 check("one field by id", getField("field-1").crop === "Tomato");
 check("zone percentages add to 100",
   Object.values(getField("field-1").zones).reduce((a, b) => a + b, 0) === 100);

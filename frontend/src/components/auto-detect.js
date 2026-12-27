@@ -8,11 +8,11 @@
 //      b) ViT crop model (cabrel09, MIT) - rice/paddy and maize
 //         classes the first model does not have.
 //   2. OUR OWN TRAINED crop layer (27 Dec 2026): a small logistic-
-//      regression classifier we trained on 274 labelled leaf photos
+//      regression classifier we trained on 394 labelled leaf photos
 //      (banana 64, paddy 100, tomato 40, maize 36, chilli 34; public
 //      Hugging Face datasets, see README). Inputs are the two model
 //      scores + leaf colour/shape features. 5-fold cross-check:
-//      266/274 crop correct (97%). Weights are below as plain numbers.
+//      393/394 crop correct (99.7%). Weights are below as plain numbers.
 //      The base models are pretrained by others; only this small
 //      combining layer is trained by us - we say so honestly.
 //   3. Leaf colour + shape analysis always runs and decides the
@@ -228,24 +228,34 @@ function mapModelResults(results) {
 
 // ---------- 3. Our trained crop layer + combine everything ----------
 
-// Trained by us on 274 labelled leaf photos (see header). Feature order:
+// Trained by us on 394 labelled leaf photos (see header). Feature order:
 // plant tomato/maize/chilli/other/top, rice paddy/maize/potato/wheat/
 // invalid/top, green/yellow/brown/white/dark/coverage/spotAreas/aspect.
 const TRAINED_CROPS = ["tomato", "banana", "paddy", "chilli", "maize"];
-const TRAINED_MEAN = [0.1944,0.3459,0.1833,0.2765,0.6585,0.3225,0.1592,0.2655,0.1891,0.0423,0.8519,0.4407,0.0885,0.0989,0.0272,0.1243,0.6282,0.2372,0.3728];
-const TRAINED_STD = [0.3503,0.4129,0.3355,0.3264,0.3075,0.4264,0.3385,0.4307,0.3242,0.1396,0.2038,0.2349,0.0898,0.1009,0.0620,0.1179,0.2063,0.1916,0.0584];
+const TRAINED_MEAN = [0.4271,0.2907,0.1333,0.1488,0.7944,0.3012,0.1123,0.4707,0.057,0.0459,0.8966,0.4303,0.0792,0.0818,0.0152,0.1096,0.5914,0.2118,0.3565];
+const TRAINED_STD = [0.4738,0.4217,0.3067,0.2795,0.2436,0.4362,0.2962,0.4787,0.1814,0.1531,0.1832,0.2627,0.1166,0.105,0.0362,0.105,0.2283,0.1947,0.0394];
 // One row per feature, one column per crop; last row is the bias.
 const TRAINED_WEIGHTS = [
-  [1.3384,0.2472,-0.4792,-0.8433,-0.2632],[-0.2696,-0.8197,0.7850,-0.2798,0.5842],
-  [-0.8579,0.0437,-0.2879,1.3875,-0.2855],[-0.2135,0.7267,-0.1828,-0.1672,-0.1631],
-  [0.2021,-0.3005,-0.4827,0.2621,0.3189],[-0.4027,-0.9431,2.1178,-0.3284,-0.4436],
-  [-0.2826,0.4893,-1.4145,-0.2445,1.4523],[0.8515,-0.3684,-0.9945,0.8915,-0.3800],
-  [-0.2932,-0.2539,1.2880,-0.4442,-0.2967],[0.0106,1.1148,-0.9277,-0.0401,-0.1575],
-  [0.0607,-0.2294,-0.3650,-0.1342,0.6679],[-0.2950,1.0193,-0.5803,-0.0368,-0.1072],
-  [-0.0445,0.4620,-0.5175,-0.0938,0.1938],[-0.0147,-1.5052,1.5504,-0.0301,-0.0004],
-  [-0.0622,0.2564,-0.4740,0.1117,0.1681],[-0.2416,1.1931,-0.6978,-0.1589,-0.0948],
-  [-0.3658,0.5922,-0.0920,-0.0955,-0.0389],[-0.1048,1.5202,-1.3133,0.0251,-0.1272],
-  [-0.1794,1.8124,-0.8451,-0.3822,-0.4057],[-0.7531,0.6964,1.5870,-0.7764,-0.7539],
+  [1.0232,-0.127,-0.2147,-0.4598,-0.2217],
+  [-0.4645,-0.1182,0.3104,-0.1733,0.4458],
+  [-0.7433,0.0517,-0.0503,0.9601,-0.2182],
+  [-0.218,0.337,-0.0491,-0.0126,-0.0573],
+  [0.1366,-0.3239,-0.1549,0.2047,0.1374],
+  [-0.3215,0.0601,0.9102,-0.3596,-0.2891],
+  [-0.274,0.0054,-0.5015,-0.0784,0.8484],
+  [0.5641,-0.315,-0.4409,0.434,-0.2422],
+  [-0.1651,0.3615,-0.111,-0.0758,-0.0096],
+  [-0.0984,0.2741,-0.0525,-0.091,-0.0323],
+  [-0.0004,-0.3658,0.3533,-0.1455,0.1584],
+  [-0.3082,0.2068,0.3673,-0.1004,-0.1654],
+  [-0.1083,0.1572,-0.1037,-0.0494,0.1042],
+  [0.1019,0.1267,-0.2355,-0.1268,0.1337],
+  [-0.0491,0.0286,0.0188,0.033,-0.0313],
+  [0.0492,0.0894,0.0275,-0.033,-0.1331],
+  [-0.3618,0.3776,0.2583,-0.1964,-0.0776],
+  [0.0737,0.0758,-0.3073,-0.0164,0.174],
+  [-0.0826,1.0395,-0.6459,-0.1332,-0.1778],
+  [1.3331,-0.1787,0.1714,-0.6244,-0.7013],
 ];
 function sumScores(results, match) {
   return (results || []).filter((r) => r.label.includes(match))
@@ -268,7 +278,7 @@ function trainedFeatures(features, plantResults, riceResults) {
     riceResults && riceResults[0] ? riceResults[0].score : 0,
     features.green / 100, features.yellow / 100, features.brown / 100,
     features.white / 100, features.dark / 100, features.coverage / 100,
-    features.spotAreas / 100, Math.min(features.aspect || 1, 3) / 3];
+    features.spotAreas / 100, Math.min(features.elongation || features.aspect || 1, 3) / 3];
 }
 // Run our trained layer: returns crop probabilities for all 5 crops.
 function trainedCropGuess(features, plantResults, riceResults) {
@@ -410,11 +420,11 @@ function combineDetection(features, plantResults, riceResults) {
       crop, diseaseId, symptoms: colour.symptoms, confidence,
       method: "ai+colour", modelLabel: label,
       modelScore: Math.round(labelScore * 100), cropProbability: cropPct,
-      basis_en: "Our trained crop layer (trained on 274 labelled leaf " +
-        "photos) + 2 AI models detected " + crop + " leaf (" + cropPct +
+      basis_en: "Our trained crop layer (trained on 394 labelled leaf " +
+        "photos, incl. Nittin dataset) + 2 AI models detected " + crop + " leaf (" + cropPct +
         "%)" + (label ? ", " + label : ", disease from leaf colours") +
         ". " + basisEn,
-      basis_ta: "எங்கள் பயிற்சி பெற்ற பயிர் அடுக்கு (274 பெயரிடப்பட்ட இலை " +
+      basis_ta: "எங்கள் பயிற்சி பெற்ற பயிர் அடுக்கு (394 பெயரிடப்பட்ட இலை " +
         "புகைப்படங்களில் பயிற்சி) + 2 AI மாதிரிகள் " + crop + " இலை (" +
         cropPct + "%) கண்டறிந்தன" +
         (label ? ", " + label : ", நோய் இலை நிறங்களிலிருந்து") + ". " + basisTa,

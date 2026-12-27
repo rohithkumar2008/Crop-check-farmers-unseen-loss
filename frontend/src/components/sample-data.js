@@ -275,6 +275,52 @@ const SAMPLE_DATA = {
     "healthy": 34,
     "safe": 8
    }
+  },
+  {
+   "area_acres": 1550,
+   "crop": "Mixed crops (satellite grid)",
+   "farmer": "Nittin dataset",
+   "health_score": 61,
+   "id": "field-4",
+   "note_en": "Real Sentinel-2 satellite data from Nittin (30 Nov 2026): 100 grid cells, mean NDVI 0.61, 76 cells healthy, 22 moderate, 2 low. Grid cells are not verified farms; low NDVI is a stress warning, not a disease diagnosis. Take a leaf photo to confirm.",
+   "note_ta": "நித்தின் கொடுத்த உண்மையான Sentinel-2 செயற்கைக்கோள் தரவு (30 நவ 2026): 100 கட்ட பகுதிகள், சராசரி NDVI 0.61, 76 ஆரோக்கியம், 22 நடுத்தரம், 2 குறைவு. இவை உறுதி செய்யப்பட்ட வயல்கள் அல்ல; குறைந்த NDVI அழுத்த எச்சரிக்கை மட்டுமே, நோய் உறுதி அல்ல. இலை புகைப்படம் எடுத்து உறுதி செய்யவும்.",
+   "satellite_date": "2026-11-30",
+   "source": "Copernicus Sentinel-2 L2A via Copernicus Browser (dataset by Nittin)",
+   "stress_level": "medium",
+   "stress_patch": "2 low-NDVI grid cells",
+   "village": "Thanjavur area",
+   "zones": {
+    "diseased": 2,
+    "dry": 22,
+    "healthy": 76,
+    "safe": 0
+   }
   }
- ]
+ ],
+ "satellite_summary": {
+  "source": "Copernicus Sentinel-2 L2A via Copernicus Browser",
+  "dataset_by": "Nittin",
+  "date": "2026-11-30",
+  "grid_cells": 100,
+  "mean_ndvi": 0.605,
+  "mean_ndmi": 0.223,
+  "ndvi_range": [
+   0.17,
+   0.809
+  ],
+  "healthy_cells": 76,
+  "moderate_cells": 22,
+  "low_cells": 2,
+  "bounds": {
+   "lat": [
+    10.619274,
+    10.646353
+   ],
+   "lon": [
+    79.095812,
+    79.116755
+   ]
+  },
+  "caution": "Grid cells are image tiles, not verified farm boundaries. Low NDVI/NDMI is an early-warning indicator, not a disease diagnosis."
+ }
 };
