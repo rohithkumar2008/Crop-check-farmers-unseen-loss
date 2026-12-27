@@ -53,7 +53,12 @@ function pageSatellite() {
       <span class="menu-text"><b>${t("ndviInsight")}</b>
         <small id="zoneGuide">${esc(note)} ${t("tapZone")}</small></span>
       <span class="chev">›</span>
-    </button>`;
+    </button>
+    <div class="weather-card" id="weatherCard">
+      <div class="weather-head">${icon("cloud", 20)}<b>${t("weatherTitle")}</b></div>
+      <p class="muted">${t("weatherLoading")}</p>
+    </div>`;
+  loadWeatherCard(); // temperature, humidity, rain chance today
 }
 function tapZone(key) {
   const guide = { healthy: t("zoneHealthy"), dry: t("zoneDry"),

@@ -5,6 +5,7 @@ Run from the project root:
 
 ```bash
 node tests/test-backend.js
+node tests/test-weather.js
 ```
 
 Checks backend logic in `frontend/src/components/backend.js`: sample
@@ -25,3 +26,6 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] History: the check appears in reports; clear button removes reports.
 - [ ] Backend logic (`frontend/src/components/backend.js`): result comes from `checkLeaf`.
 - [ ] Settings: English default; switch to Tamil and back, alignment stays correct.
+- [ ] Weather: satellite screen shows temperature, humidity, rain chance.
+- [ ] Weather: result spray advice changes with rain / humidity; offline
+      shows sample weather label and app still works.

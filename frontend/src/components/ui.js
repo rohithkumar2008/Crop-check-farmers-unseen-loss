@@ -1,6 +1,6 @@
 // Shared helpers, icons and app state (Akash Amalan / Rohithkumar).
 const state = { field: getFields()[0], result: null, crop: "tomato",
-  symptoms: [], page: "home", photoUrl: null };
+  symptoms: [], page: "home", photoUrl: null, coords: null };
 const app = () => document.getElementById("app");
 const esc = (s) => String(s).replace(/[&<>\"]/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '\"': "&quot;" }[c]));

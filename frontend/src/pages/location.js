@@ -43,6 +43,8 @@ function useGps() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       msg.textContent = `${t("yourPlace")}: ${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)} — ${t("gpsNear")}`;
+      state.coords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+      weatherCache = null; // weather for the new GPS place
       state.field = getFields()[0];
       setTimeout(() => go("satellite"), 900);
     },

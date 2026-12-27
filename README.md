@@ -9,13 +9,17 @@ comes mainly in Tamil with a 7-day warning if ignored.**
 1. **Home** — check field, check leaf, my reports.
 2. **Enter Location** — village name typing or GPS button, sample fields.
 3. **Satellite Field View** — green healthy, yellow/brown dry, red
-   diseased/stressed, dark green safe zones, health score, tap-zone guidance.
+   diseased/stressed, dark green safe zones, health score, tap-zone guidance,
+   and today's weather (temperature, humidity, rain chance) from the free
+   Open-Meteo API.
 4. **Leaf Check** — smartphone camera/upload photo with preview, simple leaf
    colour percentage check, symptom tap chips. Crops: tomato, banana,
    paddy, chilli, maize.
 5. **Result** — disease name mainly in Tamil plus English, confidence,
-   seriousness, solution steps, "what happens after 7 days if ignored"
-   warning, and an agriculture-officer confirmation line.
+   seriousness, solution steps, weather-based spray timing advice (rain
+   expected = do not spray today; high humidity = disease spreads fast,
+   act today), "what happens after 7 days if ignored" warning, and an
+   agriculture-officer confirmation line.
 6. **History / Reports** — past checks saved on the phone (localStorage).
 
 ## How to run
@@ -36,6 +40,7 @@ team structure does not have one — see
 
 ```bash
 node tests/test-backend.js
+node tests/test-weather.js
 ```
 
 See `tests/test-checklist.md` for the manual phone-view checklist.
@@ -75,5 +80,5 @@ medicine.
 
 ## Future scope
 Real satellite health API for the farmer's location, trained leaf image
-model, weather alerts, Tamil voice advice, and an agriculture officer
+model, Tamil voice advice, and an agriculture officer
 dashboard.
