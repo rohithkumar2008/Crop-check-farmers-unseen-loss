@@ -77,19 +77,22 @@ crop-check/
 
 ## Team
 - Akash Amalan — Team Lead, frontend owner
-- Rohithkumar — acting lead, Backend + AI Lead, integration
+- Rohithkumar — Backend Developer (backend logic, AI model integration, diagrams, README, testing)
 - Nittin — data and testing
 - Nevetha R S — lead presenter, PPT content
 - Nivitha K — co-presenter, screenshots and user notes
 
 ## Honest demo limits
 This is a hackathon prototype. Satellite zones are sample data, and leaf
-checking uses a simple colour check plus rule-based symptom matching — not
-a trained AI model and not a live satellite health service. Every result
+checking uses a pretrained PlantVillage AI model (not trained by us) plus
+leaf colour/shape analysis, and is not a live satellite health service.
+The AI model knows tomato, maize and bell pepper (chilli) classes; banana
+and paddy are guessed from leaf shape and colour, so the farmer can
+correct the crop on the result screen if it is wrong. Every result
 tells the farmer to confirm with the agriculture officer before strong
 medicine.
 
 ## Future scope
-Real satellite health API for the farmer's location, trained leaf image
-model, Tamil voice advice, and an agriculture officer
-dashboard.
+Real satellite health API for the farmer's location, our own trained leaf
+image model covering banana and paddy also, Tamil voice advice, and an
+agriculture officer dashboard.
