@@ -29,3 +29,6 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] Weather: satellite screen shows temperature, humidity, rain chance.
 - [ ] Weather: result spray advice changes with rain / humidity; offline
       shows sample weather label and app still works.
+- [ ] Temperature in backend: humidity 80%+ raises seriousness, rain
+      chance 60%+ says do not spray today, temperature 38°C+ gives heat
+      stress water advice; result shows backend weather note.

@@ -95,9 +95,11 @@ function autoChip(value) {
   const btn = document.querySelector(`[data-s="${value}"]`);
   if (btn && !btn.classList.contains("on")) toggleSymptom(btn);
 }
-function submitLeaf() {
+async function submitLeaf() {
   state.crop = document.getElementById("crop").value;
-  state.result = checkLeaf(state.crop, state.symptoms, state.colours); // backend logic
+  // Frontend temperature/weather goes into the backend disease check.
+  const weather = await getWeather();
+  state.result = checkLeaf(state.crop, state.symptoms, state.colours, weather);
   saveHistory({ date: new Date().toLocaleString("en-IN"), crop: state.crop,
     village: state.field.village, disease_ta: state.result.disease_ta,
     disease_en: state.result.disease_en, seriousness: state.result.seriousness });

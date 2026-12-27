@@ -36,7 +36,10 @@ function pageResult() {
       ${actionRow("scissors", "#1e9e4a", t("removeLeaves"), t("removeLeavesSub"))}
       ${actionRow("spray", "#1c7ed6", t("sprayGuide"), t("sprayGuideSub"))}
       ${actionRow("drop", "#f08c00", t("avoidWater"), t("avoidWaterSub"))}
-      ${actionRow("cloud", "#1971c2", t("weatherAlert"), '<span id="weatherAdvice">' + t("weatherLoading") + "</span>")}
+      ${actionRow("cloud", "#1971c2", t("weatherAlert"),
+        '<span id="weatherAdvice">' + esc(LANG === "ta"
+          ? (r.weather_note_ta || t("weatherLoading"))
+          : (r.weather_note_en || t("weatherLoading"))) + "</span>")}
     </div>
     <div class="warn-card">
       <span class="action-ic" style="background:#e8590c">${icon("warn", 20)}</span>
@@ -57,5 +60,6 @@ function pageResult() {
     <div id="expertBox"></div>
     <p class="officer-line">${icon("shield", 17)} ${t("officerLine")}</p>
     <button class="big-btn alt" onclick="go('leaf')">${t("checkAnother")}</button>`;
-  loadWeatherAdvice(); // spray timing from live weather
+  // Backend already used temperature/weather; only fetch if note missing.
+  if (!r.weather_note_en) loadWeatherAdvice();
 }

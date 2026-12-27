@@ -56,4 +56,41 @@ const data = JSON.parse(fs.readFileSync(
 check("every disease has Tamil + 7-day text", data.diseases.every((d) =>
   d.name_ta && d.advice_ta && d.after_7_days_ta && d.after_7_days_en));
 
+// Temperature / weather inside the backend disease check.
+const humidSpot = checkLeaf("tomato", ["brown spots"], null,
+  { temperature: 30, humidity: 85, rainChance: 20 });
+check("high humidity boosts seriousness medium to high",
+  humidSpot.seriousness === "high" && spot.seriousness === "medium");
+check("high humidity boosts confidence a little",
+  checkLeaf("chilli", ["holes"], null,
+    { temperature: 30, humidity: 85, rainChance: 20 }).confidence >
+  checkLeaf("chilli", ["holes"]).confidence);
+check("backend weather note Tamil + English, disease spreads fast",
+  humidSpot.weather_note_ta.includes("ஈரப்பதம்") &&
+  humidSpot.weather_note_en.includes("spread fast"));
+check("backend returns temperature, humidity, rain fields",
+  humidSpot.temperature === 30 && humidSpot.humidity === 85 &&
+  humidSpot.rain_chance === 20 && humidSpot.weather.temperature === 30);
+
+const rainySpot = checkLeaf("tomato", ["brown spots"], null,
+  { temperature: 29, humidity: 70, rainChance: 80 });
+check("rain chance 60+ = backend says do not spray today",
+  rainySpot.spray_timing_en.includes("Do not spray today") &&
+  rainySpot.spray_timing_ta.includes("தெளிக்காதீர்கள்"));
+
+const hotSpot = checkLeaf("tomato", ["brown spots"], null,
+  { temperature: 39, humidity: 50, rainChance: 10 });
+check("temperature 38+ = heat stress water advice from backend",
+  hotSpot.weather_note_en.includes("heat stress") &&
+  hotSpot.weather_note_ta.includes("வெப்ப"));
+
+const plainSpot = checkLeaf("tomato", ["brown spots"]);
+check("no weather passed = old behaviour unchanged",
+  plainSpot.seriousness === "medium" && plainSpot.weather === undefined &&
+  plainSpot.weather_note_en === undefined);
+const healthyHumid = checkLeaf("tomato", ["green"], { green: 80 },
+  { temperature: 30, humidity: 90, rainChance: 10 });
+check("healthy leaf seriousness not boosted by humidity",
+  healthyHumid.seriousness === "low");
+
 console.log("\n" + passed + " backend tests passed.");
