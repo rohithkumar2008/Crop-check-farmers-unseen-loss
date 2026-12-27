@@ -397,6 +397,9 @@ function leafPresenceGate(features, plantResults, riceResults) {
   if ((f.white || 0) >= 35) score -= 1;      // blank wall / screenshot
   if ((f.sat || 0) < 12) score -= 1;         // washed-out / blank photo
   if (coverage >= 70 && (f.sat || 0) >= 55) score += 2; // yellow banana leaf
+  // Leaf held in hand: skin centre is high, but real green leaf
+  // dominates the photo (face-only photos have almost no green).
+  if ((f.green || 0) >= 15 && coverage >= 40) score += 3;
   if (plantTop >= 0.9 && invalid < 0.5) score += 2;     // model very sure
   // Rice model "Invalid" is a strong unwanted-photo signal, unless
   // the centre is clearly green (banana leaves also score Invalid).

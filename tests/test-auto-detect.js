@@ -308,4 +308,22 @@ const appleLeaf = combineDetection(
 check("unsupported apple leaf rejected as wrong leaf",
   appleLeaf.rejected === true && appleLeaf.reason === "wrong-leaf");
 
+// Paddy held in hand (Mr Rohith screenshot): skin centre high, but
+// leaf dominates -> gate accepts, crop is paddy/unsure, never
+// confident banana. Face-only photos above still rejected.
+const paddyHand = combineDetection(
+  { green: 20, yellow: 13, brown: 11, white: 39, dark: 8, coverage: 44,
+    spotAreas: 21, elongation: 1, centreGreen: 6, centreSkin: 62,
+    sat: 34, edge: 4.2, colPeak: 25 },
+  [{ label: "Bell Pepper with Bacterial Spot", score: 0.383 },
+   { label: "Tomato with Early Blight", score: 0.092 },
+   { label: "Corn (Maize) with Cercospora and Gray Leaf Spot", score: 0.052 }],
+  [{ label: "Invalid", score: 0.386 },
+   { label: "Corn___Gray_Leaf_Spot", score: 0.315 },
+   { label: "Wheat___Yellow_Rust", score: 0.143 },
+   { label: "Rice___Leaf_Blast", score: 0.036 }]);
+check("paddy in hand accepted, not confident banana",
+  paddyHand.rejected !== true && paddyHand.confidence <= 68 &&
+  (paddyHand.crop === "paddy" || paddyHand.unsure === true));
+
 console.log("\nAll " + passed + " auto-detect tests passed.");

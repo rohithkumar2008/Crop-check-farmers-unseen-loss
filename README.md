@@ -121,8 +121,9 @@ tiles, not verified farm boundaries, and low NDVI is a stress
 warning, not a disease diagnosis. Unwanted photos are gated: a face/object/blank photo shows
 "Leaf is not detected" with no disease result (gate tuned on the
 394 labelled leaf photos + 17 non-leaf photos: leaf accepted
-385/394, non-leaf rejected 16/17, faces 7/7; a dog-in-grass photo
-with real plants was the one accepted non-leaf). Wrong/unwanted
+386/394, non-leaf rejected 15/17, faces 7/7; dog-in-grass and
+vegetable photos with real plants were accepted; a leaf held in
+hand is accepted when green leaf dominates, face-only is rejected). Wrong/unwanted
 leaves (apple, grape, round tree leaf etc.) also show "This leaf
 is not detected / not in our supported crops" with no disease:
 flagged 32/33 unsupported PlantVillage leaves, 3/394 supported.
