@@ -187,6 +187,11 @@ input[type=text], select { width: 100%; padding: 13px 14px; font-size: 16px;
 .officer { background: #eef6ff; border: 1px solid #cfe3f7; border-radius: 14px;
   padding: 13px 15px; font-size: 14.5px; line-height: 1.65; margin: 12px 0; color: #243528; }
 .officer-line { color: #44543f; font-size: 13.5px; line-height: 1.6; margin: 12px 2px; }
+.officer-card { border: 1.5px solid #bfe6c2; background: #eef8ec; }
+.officer-card p { line-height: 1.65; margin: 6px 0; }
+.officer-card .officer-line { margin: 4px 0 2px; font-weight: 600; }
+html[data-theme="dark"] .officer-card { background: #17301c; border-color: #2c5a36; }
+html[lang="ta"] .officer-card p { line-height: 1.8; }
 .officer-line .ic { color: #178a3c; }
 
 /* History, settings, bottom nav */

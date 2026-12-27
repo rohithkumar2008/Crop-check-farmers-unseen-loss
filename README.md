@@ -21,7 +21,10 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    pretrained AI models in the browser (Transformers.js, no key:
    MobileNetV2 PlantVillage for tomato/maize/chilli and a ViT crop
    model for paddy/maize) plus our own trained crop layer (trained on
-   394 labelled leaf photos, incl. Nittin dataset) and leaf colour/shape analysis. Stem
+   472 labelled photos, incl. Nittin dataset and field scenes) and leaf colour/shape analysis.
+   Before detection, an image-quality check rejects blurry, very dark or
+   tiny photos with a "take a clear photo" message (retake / upload /
+   manual check options) instead of guessing a disease. Stem
    detection uses our own trained leaf-vs-stem part layer (trained on
    406 labelled leaf/stem photos) plus stem colour/texture rules for
    stem rot, bacterial wilt, stem borer damage and healthy stem; if
@@ -35,7 +38,8 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    seriousness, solution steps, weather-based spray timing advice (rain
    expected = do not spray today; high humidity = disease spreads fast,
    act today), "what happens after 7 days if ignored" warning, and an
-   agriculture-officer confirmation line. "Remind me after 7 days"
+   a prominent agriculture-officer confirmation card (suspected result
+   from a photo, confirm before strong medicine, share report to officer). "Remind me after 7 days"
    saves a recheck reminder on the phone (localStorage, with crop,
    disease and leaf thumbnail); Home/Advice shows days left, and on
    the due day a "Time to check again" banner opens the scanner for a
@@ -211,6 +215,11 @@ healthy): bacterial-wilt exact 74/106, fusarium called stem-rot
 could verify, so it needs very strong hole evidence and shows lower
 confidence. Stem photos should fill the screen with one stem; the
 farmer can correct leaf/stem on the result screen.
+
+AI training/testing of our crop and part layers was done in Python;
+the live app and backend logic are JavaScript (no Python server).
+Officer support is confirmation guidance plus report sharing — there
+is no officer contact system or dashboard in the app.
 
 ## Future scope
 Real satellite health API for the farmer's location, training a full

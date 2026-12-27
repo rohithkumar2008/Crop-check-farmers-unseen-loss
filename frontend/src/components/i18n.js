@@ -146,6 +146,12 @@ const TEXT = {
     reportSatNote: "Note: Health % estimated from satellite image colours, not exact NDVI. Image is latest available, not live.",
     reportCopied: "Report copied. Paste it in WhatsApp or any app.",
     reportShareFailed: "Sharing not possible on this browser. Use Download instead.",
+    photoBlurry: "Photo is blurry",
+    photoDark: "Photo is too dark",
+    photoSmall: "Photo is too small",
+    photoQualitySub: "Please take a clear photo in daylight, close to one leaf or stem. Then detection will be correct.",
+    officerTitle: "Confirm with the agriculture officer",
+    officerSub: "This is a suspected result from a photo, not a final diagnosis. Before strong medicine, show this report to your nearest agriculture officer and confirm. Use Share Report below to send it.",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -292,6 +298,12 @@ const TEXT = {
     reportSatNote: "குறிப்பு: ஆரோக்கிய % செயற்கைக்கோள் பட நிறங்களில் இருந்து மதிப்பிடப்பட்டது, சரியான NDVI அல்ல. படம் சமீபத்தியது, நேரடி அல்ல.",
     reportCopied: "அறிக்கை நகலெடுக்கப்பட்டது. WhatsApp அல்லது எந்த செயலியிலும் ஒட்டவும்.",
     reportShareFailed: "இந்த உலாவியில் பகிர முடியாது. பதிவிறக்கத்தை பயன்படுத்தவும்.",
+    photoBlurry: "புகைப்படம் தெளிவில்லை",
+    photoDark: "புகைப்படம் மிகவும் இருட்டாக உள்ளது",
+    photoSmall: "புகைப்படம் மிகவும் சிறியது",
+    photoQualitySub: "பகல் வெளிச்சத்தில், ஒரு இலை அல்லது தண்டுக்கு அருகில் தெளிவான புகைப்படம் எடுக்கவும். அப்போது கண்டறிதல் சரியாக இருக்கும்.",
+    officerTitle: "விவசாய அலுவலரிடம் உறுதி செய்யவும்",
+    officerSub: "இது புகைப்படத்தில் இருந்து கிடைத்த சந்தேக முடிவு, இறுதி நோய் உறுதி அல்ல. வலுவான மருந்துக்கு முன், அருகில் உள்ள விவசாய அலுவலரிடம் இந்த அறிக்கையை காட்டி உறுதி செய்யவும். கீழே உள்ள அறிக்கை பகிர்வை பயன்படுத்தி அனுப்பவும்.",
   },
 };
 

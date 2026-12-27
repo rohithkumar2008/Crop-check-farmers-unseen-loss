@@ -230,6 +230,35 @@ async function scanPhoto(photoUrl) {
   const started = Date.now();
   const features = await leafFeaturesFromPhoto(photoUrl);
   state.colours = features;
+  // Image quality check first: blurry/dark/tiny photo -> ask for a
+  // clear photo instead of giving a wrong disease result.
+  const quality = photoQuality(features, features.imgWidth, features.imgHeight);
+  if (!quality.ok) {
+    const waitQ = Math.max(0, 1200 - (Date.now() - started));
+    await new Promise((resolve) => setTimeout(resolve, waitQ));
+    clearInterval(timer);
+    pctBox.textContent = "100%";
+    bar.style.width = "100%";
+    wrap.classList.remove("scanning");
+    wrap.classList.add("scanned");
+    state.detection = null;
+    state.rejectedPhoto = true;
+    state.symptoms = [];
+    const qTitle = quality.issues.includes("dark") ? t("photoDark")
+      : quality.issues.includes("small") ? t("photoSmall") : t("photoBlurry");
+    pctBox.textContent = qTitle;
+    status.innerHTML = `${icon("camera", 15)} ${qTitle}`;
+    document.getElementById("colourBox").textContent = "";
+    document.getElementById("detectBox").innerHTML = `
+      <div class="detect-card reject-card">
+        <b>${qTitle}</b>
+        <p>${t("photoQualitySub")}</p>
+        <button class="big-btn" onclick="openCamera()">${t("tryAgain")}</button>
+        <button class="big-btn alt" onclick="document.getElementById('photoGal').click()">${t("uploadCropPhoto")}</button>
+        <button class="big-btn alt" onclick="openManualCheck()">${t("checkManually")}</button>
+      </div>`;
+    return;
+  }
   const models = await classifyPhotoWithModels(photoUrl, 25000);
   const detection = combineDetection(features,
     models.plantResults, models.riceResults);
@@ -303,6 +332,8 @@ function leafFeaturesFromPhoto(photoUrl) {
       const features = analyseLeafPixels(px, size, size);
       // Real photo shape (long banana/paddy leaf vs broad leaf) for
       // our trained crop layer; canvas above is square for colours.
+      features.imgWidth = img.width;
+      features.imgHeight = img.height;
       features.aspect = Math.round(
         (Math.max(img.width, img.height) /
          Math.max(1, Math.min(img.width, img.height))) * 100) / 100;

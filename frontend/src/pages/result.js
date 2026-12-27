@@ -79,7 +79,11 @@ function pageResult() {
     </div>
     <p id="listenMsg" class="muted center"></p>
     <div id="expertBox"></div>
-    <p class="officer-line">${icon("shield", 17)} ${t("officerLine")}</p>
+    <div class="card officer-card">
+      <div class="advice-head">${icon("shield", 20)}<b>${t("officerTitle")}</b></div>
+      <p>${t("officerSub")}</p>
+      <p class="officer-line">${t("officerLine")}</p>
+    </div>
     ${reportButtonsHtml("Leaf")}
     <button class="big-btn alt" onclick="go('leaf')">${t("checkAnother")}</button>`;
   // Backend already used temperature/weather; only fetch if note missing.

@@ -17,7 +17,8 @@ for (const file of [
 }
 const { analyseLeafPixels, guessCropFromShape, diseaseFromColours,
   mapModelResults, combineDetection, trainedCropGuess, trainedPartGuess,
-  stemDiseaseFromColours, leafPresenceGate, checkLeaf, improvementPlan } = sandbox;
+  stemDiseaseFromColours, leafPresenceGate, checkLeaf, improvementPlan,
+  photoQuality } = sandbox;
 
 let passed = 0;
 function check(name, condition) {
@@ -484,5 +485,61 @@ check("weather API Open-Meteo frontend + spray timing present",
   weatherSrc.includes("api.open-meteo.com") &&
   weatherSrc.includes("loadWeatherCard") &&
   weatherSrc.includes("loadWeatherAdvice"));
+
+// Image quality check: good leaf passes, blurry/dark/small rejected.
+// Sharp checkerboard leaf texture vs smooth gradient (blurry).
+function checkerPixels(w, h, dark) {
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const on = (x + y) % 2 === 0;
+    const rgb = dark ? (on ? [8, 30, 10] : [5, 18, 6])
+      : (on ? [40, 150, 50] : [25, 95, 35]);
+    px.set([rgb[0], rgb[1], rgb[2], 255], (y * w + x) * 4);
+  }
+  return px;
+}
+function gradientPixels(w, h) {
+  const px = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const g = 90 + Math.round(60 * x / w);
+    px.set([40, g, 45, 255], (y * w + x) * 4);
+  }
+  return px;
+}
+const sharpLeaf = analyseLeafPixels(checkerPixels(120, 120, false), 120, 120);
+check("quality features present (brightness + sharpness)",
+  sharpLeaf.brightness > 42 && sharpLeaf.sharpness > 7);
+check("good clear leaf photo passes quality check",
+  photoQuality(sharpLeaf, 1280, 960).ok === true);
+const blurryLeaf = analyseLeafPixels(gradientPixels(120, 120), 120, 120);
+check("blurry photo rejected by quality check",
+  photoQuality(blurryLeaf, 1280, 960).issues.includes("blurry"));
+const darkLeaf = analyseLeafPixels(checkerPixels(120, 120, true), 120, 120);
+check("dark photo rejected by quality check",
+  photoQuality(darkLeaf, 1280, 960).issues.includes("dark"));
+check("tiny photo rejected by quality check",
+  photoQuality(sharpLeaf, 160, 120).issues.includes("small"));
+check("normal phone size not called small",
+  !photoQuality(sharpLeaf, 640, 480).issues.includes("small"));
+// Officer guidance + quality messages exist in both languages.
+const leafSrc = fs.readFileSync(
+  path.join(root, "frontend/src/pages/leaf-check.js"), "utf8");
+const resultSrc = fs.readFileSync(
+  path.join(root, "frontend/src/pages/result.js"), "utf8");
+check("quality gate wired before models with retake/manual options",
+  leafSrc.includes("photoQuality(features") &&
+  leafSrc.includes("photoQualitySub") &&
+  leafSrc.includes("openManualCheck()"));
+check("officer confirmation card prominent on result",
+  resultSrc.includes("officer-card") && resultSrc.includes("officerTitle") &&
+  resultSrc.includes("officerSub"));
+check("quality + officer i18n keys in English and Tamil",
+  ["photoBlurry", "photoDark", "photoSmall", "photoQualitySub",
+   "officerTitle", "officerSub"].every((k) =>
+    (i18nSrc.match(new RegExp(k + ":", "g")) || []).length === 2));
+const readmeSrc = fs.readFileSync(path.join(root, "README.md"), "utf8");
+check("README screen section says 472, not stale 394",
+  readmeSrc.includes("472 labelled photos, incl. Nittin") &&
+  readmeSrc.includes("Python"));
 
 console.log("\nAll " + passed + " auto-detect tests passed.");

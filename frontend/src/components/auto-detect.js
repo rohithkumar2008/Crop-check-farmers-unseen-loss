@@ -117,7 +117,7 @@ function analyseLeafPixels(px, width, height) {
           hi - lo > 18) { isSkin[p] = 1; skinPx++; }
     }
   }
-  let dxSum = 0, dySum = 0, gMean = 0;
+  let dxSum = 0, dySum = 0, gMean = 0, lapSum = 0, lapCount = 0;
   for (let p = 0; p < total; p++) gMean += gray[p];
   gMean /= total;
   let gVar = 0;
@@ -127,6 +127,13 @@ function analyseLeafPixels(px, width, height) {
       gVar += (gray[p] - gMean) * (gray[p] - gMean);
       if (x + 1 < width) dxSum += Math.abs(gray[p + 1] - gray[p]);
       if (y + 1 < height) dySum += Math.abs(gray[p + width] - gray[p]);
+      // Sharpness: Laplacian strength. Sharp leaf edges/veins give a
+      // high value; a blurred photo smooths them away.
+      if (x > 0 && x + 1 < width && y > 0 && y + 1 < height) {
+        lapSum += Math.abs(4 * gray[p] - gray[p - 1] - gray[p + 1] -
+          gray[p - width] - gray[p + width]);
+        lapCount++;
+      }
     }
   }
   const dxMean = dxSum / Math.max(1, height * (width - 1));
@@ -218,8 +225,30 @@ function analyseLeafPixels(px, width, height) {
     skin: pct(skinPx),
     centreSkin: round1((centreSkin / Math.max(1, centreCount)) * 100),
     sat: round1((satSum / total) * 100),
+    brightness: round1(gMean),
+    sharpness: round1(lapSum / Math.max(1, lapCount)),
     band: round1((band - plantMean) * 100),
   };
+}
+
+// Photo quality check (PPT image-quality claim): a blurry, very dark
+// or tiny photo gives a wrong disease, so ask for a clear photo
+// instead of guessing. Thresholds are conservative, calibrated on
+// the app leaf images (sharp: brightness 104-116, sharpness 34-39;
+// heavily blurred: sharpness 6-10; darkened to 25%: brightness
+// 26-29) so good leaf photos are not rejected. imgWidth/imgHeight
+// are the original photo size; features come from the 120px canvas.
+function photoQuality(features, imgWidth, imgHeight) {
+  const f = features || {};
+  const issues = [];
+  if (imgWidth && imgHeight &&
+      Math.min(imgWidth, imgHeight) < 200) issues.push("small");
+  if (typeof f.brightness === "number" && f.brightness < 42) {
+    issues.push("dark");
+  }
+  if (typeof f.sharpness === "number" && f.sharpness < 7 &&
+      (f.edge || 0) < 2.2) issues.push("blurry");
+  return { ok: issues.length === 0, issues };
 }
 
 // Guess the crop from leaf shape only (long leaf vs broad leaf).
