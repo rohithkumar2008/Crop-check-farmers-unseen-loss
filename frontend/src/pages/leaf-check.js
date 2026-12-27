@@ -1,4 +1,4 @@
-// Screen 02 in the design photo: Leaf Disease Check.
+// Screen 02 in the design photo: Leaf & Stem Disease Check.
 // Flow (Rohithkumar): before photo NO scanning. Farmer clicks Take
 // Photo / Upload -> only then GPS-machine-like scanning starts on the
 // actual photo -> crop + disease auto-detected -> Result + solution.
@@ -125,9 +125,9 @@ async function scanPhoto(photoUrl) {
   status.innerHTML = `${icon("leaf", 15)} ${t("autoDetected")}`;
   document.getElementById("detectBox").innerHTML = `
     <div class="detect-card">
-      <b>${t("autoDetected")}: ${t(detection.crop)} ${t("leafWord")}</b>
+      <b>${t("autoDetected")}: ${t(detection.crop)} ${detection.part === "stem" ? t("stemWord") : t("leafWord")}</b>
       <div class="detect-disease">${esc(diseaseName)} • ${detection.confidence}% ${t("confidence")}</div>
-      <small>${detection.method === "ai+colour" ? t("aiMethod") : t("colourMethod")}</small>
+      <small>${detection.part === "stem" ? t("stemMethod") : detection.method === "ai+colour" ? t("aiMethod") : t("colourMethod")}</small>
       <button class="big-btn" onclick="submitLeaf()">${t("viewResult")}</button>
     </div>`;
   // Auto-open the result with solution after a short moment.
@@ -178,7 +178,7 @@ async function submitLeaf() {
       state.result.auto = state.detection;
     }
   }
-  saveHistory({ date: new Date().toLocaleString("en-IN"), crop: state.crop,
+  saveHistory({ date: new Date().toLocaleString("en-IN"), crop: state.crop, part: state.detection ? state.detection.part : "leaf",
     village: state.field.village, disease_ta: state.result.disease_ta,
     disease_en: state.result.disease_en, seriousness: state.result.seriousness });
   go("result");

@@ -23,8 +23,13 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] Leaf check before photo: NO scanning animation; ready message shows.
 - [ ] Click Take Photo / Upload and select photo → only then scanning
       starts (scan line, grid, pulse, progress %) on the actual photo.
-- [ ] After scan: crop + disease + confidence % auto-detected, farmer did
-      not select crop/symptoms manually; result opens automatically.
+- [ ] After scan: part (leaf/stem) + crop + disease + confidence %
+      auto-detected, farmer did not select crop/symptoms/part manually;
+      result opens automatically.
+- [ ] Stem photo: auto-detected as stem with stem disease (stem rot /
+      bacterial wilt / stem borer / healthy stem), solution and stem
+      improvement plan; wrong-part leaf/stem correction chips work.
+- [ ] Leaf photo still auto-detects as leaf (no stem regression).
 - [ ] Trained crop layer: banana and paddy leaf photos auto-detect as
       banana/paddy (not tomato/maize); basis line mentions our trained
       layer + 2 AI models. First scan needs internet for model download.

@@ -2,7 +2,7 @@
 
 KG HackForge, Problem Statement 6. A mobile-view web application that helps
 a farmer see crop problems early: **satellite view shows where the problem
-area is, a smartphone leaf photo confirms what the problem is, and advice
+area is, a smartphone leaf or stem photo confirms what the problem is, and advice
 comes mainly in Tamil with a 7-day warning if ignored.**
 
 ## Screens
@@ -12,18 +12,23 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    diseased/stressed, dark green safe zones, health score, tap-zone guidance,
    and today's weather (temperature, humidity, rain chance) from the free
    Open-Meteo API.
-4. **Leaf Check** — no scanning before the photo. Farmer clicks Take Photo
-   or Upload from Gallery; only then scanning starts on the actual photo
-   (scan line, grid, progress %). Crop and disease are auto-detected from
-   the photo — farmer does not select tomato/banana manually (manual chips
-   are optional correction only). Detection uses two real pretrained
-   AI models in the browser (Transformers.js, no key: MobileNetV2
-   PlantVillage for tomato/maize/chilli and a ViT crop model for
-   paddy/maize) plus our own trained crop layer (trained on 274
-   labelled leaf photos) and leaf colour/shape analysis; if the models
-   cannot load (offline), colour/shape analysis alone gives the result
-   and the app says so. Crops: tomato, banana, paddy, chilli, maize.
-5. **Result** — auto-detected crop and disease in Tamil plus English,
+4. **Leaf & Stem Check** — no scanning before the photo. Farmer clicks
+   Take Photo or Upload from Gallery; only then scanning starts on the
+   actual photo (scan line, grid, progress %). Plant part (leaf or
+   stem), crop and disease are auto-detected from the photo — farmer
+   does not select tomato/banana or leaf/stem manually (manual chips
+   are optional correction only). Leaf detection uses two real
+   pretrained AI models in the browser (Transformers.js, no key:
+   MobileNetV2 PlantVillage for tomato/maize/chilli and a ViT crop
+   model for paddy/maize) plus our own trained crop layer (trained on
+   274 labelled leaf photos) and leaf colour/shape analysis. Stem
+   detection uses our own trained leaf-vs-stem part layer (trained on
+   406 labelled leaf/stem photos) plus stem colour/texture rules for
+   stem rot, bacterial wilt, stem borer damage and healthy stem; if
+   the models cannot load (offline), colour/shape analysis alone gives
+   the result and the app says so. Crops: tomato, banana, paddy,
+   chilli, maize.
+5. **Result** — auto-detected part (leaf/stem), crop and disease in Tamil plus English,
    confidence with detection basis, solution (what to do now), a
    step-by-step improvement plan (today / next 2-3 days / check again
    after 7 days),
@@ -103,7 +108,23 @@ First scan downloads both models (~31 MB, cached after); offline,
 colour/shape analysis alone gives the result. Every result tells the
 farmer to confirm with the agriculture officer before strong medicine.
 
+Stem support: no free browser-runnable stem-disease model we could
+verify exists, so **we trained our own leaf-vs-stem part layer**
+(logistic regression on colour/texture features) on 406 labelled
+photos (106 tomato bacterial-wilt stem crops from the Sichuan tomato
+disease dataset, CC BY 4.0, plus 300 tomato/banana/paddy leaf crops).
+5-fold cross-check: part correct 352/406 (87%: stem 76/106, leaf
+276/300). Stem disease categories (stem rot, bacterial wilt, stem
+borer, healthy stem) come from stem colour/texture rules calibrated
+on those stem photos plus 120 banana-tree photos (fusarium wilt /
+healthy): bacterial-wilt exact 74/106, fusarium called stem-rot
+60/60, healthy exact 47/60. Stem-borer has no labelled photos we
+could verify, so it needs very strong hole evidence and shows lower
+confidence. Stem photos should fill the screen with one stem; the
+farmer can correct leaf/stem on the result screen.
+
 ## Future scope
 Real satellite health API for the farmer's location, training a full
-leaf image model on our own field photos (banana and paddy diseases
-included), Tamil voice advice, and an agriculture officer dashboard.
+leaf and stem image model on our own field photos (banana, paddy and
+stem diseases included), Tamil voice advice, and an agriculture
+officer dashboard.

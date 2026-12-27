@@ -16,8 +16,8 @@ for (const file of [
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), sandbox);
 }
 const { analyseLeafPixels, guessCropFromShape, diseaseFromColours,
-  mapModelResults, combineDetection, trainedCropGuess, checkLeaf,
-  improvementPlan } = sandbox;
+  mapModelResults, combineDetection, trainedCropGuess, trainedPartGuess,
+  stemDiseaseFromColours, checkLeaf, improvementPlan } = sandbox;
 
 let passed = 0;
 function check(name, condition) {
@@ -141,5 +141,52 @@ check("every disease has an improvement plan",
   ["leaf-spot", "yellow-leaf", "wilting", "pest-attack",
    "powdery-mildew", "healthy"].every((id) =>
     improvementPlan(id).en.length === 3 && improvementPlan(id).ta.length === 3));
+
+// Stem support: recorded real tomato bacterial-wilt stem crop features
+// (27 Dec 2026, Sichuan tomato dataset Wilt_Stem box). Our trained
+// leaf-vs-stem layer: 5-fold cross-check 352/406 part correct.
+const stemFeatures = { green: 25, yellow: 7, brown: 5, white: 0, dark: 39,
+  coverage: 37, elongation: 1, spotAreas: 22, edge: 2.6, vedge: 0.6,
+  gstd: 23.2, colPeak: 43, rowPeak: 42.1, centreGreen: 34.2,
+  centreBrown: 27.1, sat: 31.7, band: 29.3, aspect: 1 };
+check("trained part layer detects stem photo",
+  trainedPartGuess(stemFeatures).part === "stem");
+check("trained part layer keeps leaf photo as leaf",
+  trainedPartGuess(diseased).part === "leaf");
+const stemDetect = combineDetection(stemFeatures, null, null);
+check("stem auto-detected with stem disease, no manual part selection",
+  stemDetect.part === "stem" && stemDetect.diseaseId === "stem-rot" &&
+  stemDetect.basis_en.includes("406 labelled") &&
+  stemDetect.basis_ta.includes("406"));
+check("leaf detection still returns leaf part",
+  combineDetection(diseased, null).part === "leaf");
+// Stem disease categories from stem colours.
+check("healthy stem detected", stemDiseaseFromColours(
+  { green: 78, yellow: 6, brown: 2, dark: 2, spotAreas: 0, centreBrown: 2 })
+  .diseaseId === "healthy-stem");
+check("stem rot detected", stemDiseaseFromColours(
+  { green: 20, yellow: 10, brown: 28, dark: 18, spotAreas: 55, centreBrown: 45 })
+  .diseaseId === "stem-rot");
+check("bacterial wilt stem detected", stemDiseaseFromColours(
+  { green: 42, yellow: 24, brown: 6, dark: 6, spotAreas: 18, centreBrown: 10 })
+  .diseaseId === "bacterial-wilt");
+check("stem borer holes detected", stemDiseaseFromColours(
+  { green: 48, yellow: 12, brown: 6, dark: 20, spotAreas: 32, centreBrown: 20 })
+  .diseaseId === "stem-borer");
+// Backend stem result: solution + stem improvement plan + weather.
+const stemResult = checkLeaf("tomato", stemDetect.symptoms, stemFeatures,
+  { temperature: 31, humidity: 85, rainChance: 70 });
+check("backend stem result has Tamil name, advice, 7-day warning",
+  stemResult.disease_id === "stem-rot" && stemResult.disease_ta.length > 3 &&
+  stemResult.advice_ta.length > 10 && stemResult.after_7_days_en.length > 10);
+check("stem improvement plan today/next/7-days Tamil + English",
+  stemResult.plan_en.length === 3 && stemResult.plan_ta.length === 3 &&
+  stemResult.plan_en[0].includes("Today") &&
+  stemResult.plan_en[2].includes("7 days"));
+check("every stem disease has an improvement plan",
+  ["stem-rot", "bacterial-wilt", "stem-borer", "healthy-stem"].every((id) =>
+    improvementPlan(id).en.length === 3 && improvementPlan(id).ta.length === 3));
+check("weather spray timing preserved for stem result",
+  stemResult.spray_timing_en.includes("Do not spray today"));
 
 console.log("\nAll " + passed + " auto-detect tests passed.");

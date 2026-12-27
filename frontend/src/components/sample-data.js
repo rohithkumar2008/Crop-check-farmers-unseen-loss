@@ -131,6 +131,91 @@ const SAMPLE_DATA = {
     "healthy",
     "normal"
    ]
+  },
+  {
+   "advice_en": "Remove badly rotted stems/plants and destroy them away from the field. Improve drainage so water does not stand near the stem base. Confirm with the agriculture officer before any medicine.",
+   "advice_ta": "மிகவும் அழுகிய தண்டு/செடிகளை அகற்றி வயலுக்கு வெளியே அழிக்கவும். தண்டு அடியில் நீர் தேங்காமல் வடிகால் சரி செய்யவும். எந்த மருந்தும் முன் விவசாய அலுவலரிடம் உறுதி செய்யவும்.",
+   "after_7_days_en": "Rot spreads up the stem, the plant falls and dies, and nearby plants in wet soil can also rot. Yield loss increases fast.",
+   "after_7_days_ta": "அழுகல் தண்டில் மேலே பரவி செடி விழுந்து இறக்கும், ஈர மண்ணில் அருகில் உள்ள செடிகளும் அழுகலாம். மகசூல் இழப்பு வேகமாக அதிகரிக்கும்.",
+   "crops": [
+    "tomato",
+    "banana",
+    "paddy",
+    "chilli",
+    "maize"
+   ],
+   "id": "stem-rot",
+   "name_en": "Stem Rot",
+   "name_ta": "தண்டு அழுகல் நோய்",
+   "seriousness": "high",
+   "symptoms": [
+    "stem rot",
+    "brown stem",
+    "rotting stem"
+   ]
+  },
+  {
+   "advice_en": "Remove wilting plants with roots and destroy them away from the field. Do not let water flow from sick plants to healthy plants. Confirm with the agriculture officer quickly - bacterial wilt spreads through soil and water.",
+   "advice_ta": "வாடும் செடிகளை வேருடன் அகற்றி வயலுக்கு வெளியே அழிக்கவும். நோய் செடியில் இருந்து ஆரோக்கிய செடிக்கு நீர் பாய விடாதீர்கள். விவசாய அலுவலரிடம் விரைவாக உறுதி செய்யவும் - பாக்டீரியா வாடல் மண் மற்றும் நீர் வழியாக பரவும்.",
+   "after_7_days_en": "More plants wilt suddenly even when soil is wet. The whole patch can die and the soil stays risky for the next crop.",
+   "after_7_days_ta": "மண் ஈரமாக இருந்தும் இன்னும் அதிக செடிகள் திடீரென வாடும். முழு பகுதியும் இறக்கலாம், மண் அடுத்த பயிருக்கும் ஆபத்தாக இருக்கும்.",
+   "crops": [
+    "tomato",
+    "banana",
+    "chilli",
+    "paddy"
+   ],
+   "id": "bacterial-wilt",
+   "name_en": "Bacterial Wilt (Stem)",
+   "name_ta": "பாக்டீரியா வாடல் (தண்டு)",
+   "seriousness": "high",
+   "symptoms": [
+    "stem wilt",
+    "wilting stem",
+    "bacterial wilt"
+   ]
+  },
+  {
+   "advice_en": "Cut and destroy badly bored stems showing holes/dead heart. Check nearby stems for holes and frass. Confirm the correct control method with the agriculture officer before any spray.",
+   "advice_ta": "ஓட்டை/இறந்த இதயம் காட்டும் மிகவும் துளைக்கப்பட்ட தண்டுகளை வெட்டி அழிக்கவும். அருகில் உள்ள தண்டுகளில் ஓட்டை உள்ளதா என சோதிக்கவும். எந்த மருந்தும் தெளிக்கும் முன் சரியான கட்டுப்பாட்டு முறையை விவசாய அலுவலரிடம் உறுதி செய்யவும்.",
+   "after_7_days_en": "Larvae bore more stems, dead hearts and white heads increase, and grain/fruit filling drops in that patch.",
+   "after_7_days_ta": "புழுக்கள் இன்னும் அதிக தண்டுகளை துளைக்கும், இறந்த இதயம் மற்றும் வெள்ளை கதிர் அதிகரிக்கும், அந்த பகுதியில் தானியம்/காய் நிரம்புவது குறையும்.",
+   "crops": [
+    "paddy",
+    "maize",
+    "banana",
+    "chilli"
+   ],
+   "id": "stem-borer",
+   "name_en": "Stem Borer Damage",
+   "name_ta": "தண்டு துளைப்பான் சேதம்",
+   "seriousness": "high",
+   "symptoms": [
+    "stem holes",
+    "borer",
+    "dead heart"
+   ]
+  },
+  {
+   "advice_en": "Stem looks healthy. Continue regular watering and weekly stem and leaf checking.",
+   "advice_ta": "தண்டு ஆரோக்கியமாக உள்ளது. வழக்கமான நீர் பாய்ச்சலையும் வாராந்திர தண்டு மற்றும் இலை சோதனையையும் தொடரவும்.",
+   "after_7_days_en": "No problem expected if watering, drainage and weekly checking continue.",
+   "after_7_days_ta": "நீர் பாய்ச்சல், வடிகால் மற்றும் வாராந்திர சோதனை தொடர்ந்தால் பிரச்சினை எதிர்பார்க்கப்படாது.",
+   "crops": [
+    "tomato",
+    "banana",
+    "paddy",
+    "chilli",
+    "maize"
+   ],
+   "id": "healthy-stem",
+   "name_en": "Healthy Stem",
+   "name_ta": "ஆரோக்கியமான தண்டு",
+   "seriousness": "low",
+   "symptoms": [
+    "healthy stem",
+    "green stem"
+   ]
   }
  ],
  "fields": [

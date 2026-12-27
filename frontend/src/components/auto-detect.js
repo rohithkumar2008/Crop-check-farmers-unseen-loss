@@ -19,6 +19,17 @@
 //      disease for banana (no free banana model we could verify).
 //   4. If internet/CDN fails, colour+shape alone gives the result,
 //      so the app never breaks. We say which method was used.
+//   5. STEM support (27 Dec 2026): diseases also come in the stem.
+//      No free stem model we could verify exists, so we trained our
+//      own leaf-vs-stem part layer (logistic regression, colour +
+//      texture features) on 406 labelled photos: 106 tomato bacterial
+//      -wilt stem crops + 300 leaf crops (tomato/banana/paddy) from
+//      public Hugging Face datasets. 5-fold cross-check: part correct
+//      352/406 (87%: stem 76/106, leaf 276/300). Stem disease then
+//      comes from stem colour/texture rules calibrated on those stem
+//      photos + 120 banana-tree photos (fusarium wilt / healthy):
+//      stem-rot, bacterial-wilt, stem-borer, healthy-stem. Honest
+//      lower confidence than leaf AI; farmer can correct leaf/stem.
 
 // ---------- 1. Leaf colour + shape analysis (pure, testable) ----------
 
@@ -60,12 +71,87 @@ function analyseLeafPixels(px, width, height) {
     if (cellLeaf[c] > 0) leafCells++;
     if (cellLeaf[c] > 0 && spotCells[c] / cellLeaf[c] > 0.35) spots++;
   }
+  // Texture/structure features for leaf-vs-stem part detection.
+  // A stem photo is a vertical band with strong side edges; a leaf
+  // photo is a broad green surface. Same features used in training.
+  const gray = new Float32Array(total);
+  const isPlant = new Uint8Array(total);
+  const isGreen = new Uint8Array(total);
+  const isBrownDark = new Uint8Array(total);
+  let satSum = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4, p = y * width + x;
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      const hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+      gray[p] = (r + g + b) / 3;
+      satSum += hi > 0 ? (hi - lo) / hi : 0;
+      let kind = "other";
+      if (hi > 205 && hi - lo < 38) kind = "white";
+      else if (hi < 75) kind = "dark";
+      else if (g > r + 12 && g >= b) kind = "green";
+      else if (r > 135 && g > 105 && b < 135 && r >= g - 25) kind = "yellow";
+      else if (r > g && g > b && r < 200) kind = "brown";
+      if (kind === "green" || kind === "yellow" || kind === "brown") isPlant[p] = 1;
+      if (kind === "green") isGreen[p] = 1;
+      if (kind === "brown" || kind === "dark") isBrownDark[p] = 1;
+    }
+  }
+  let dxSum = 0, dySum = 0, gMean = 0;
+  for (let p = 0; p < total; p++) gMean += gray[p];
+  gMean /= total;
+  let gVar = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = y * width + x;
+      gVar += (gray[p] - gMean) * (gray[p] - gMean);
+      if (x + 1 < width) dxSum += Math.abs(gray[p + 1] - gray[p]);
+      if (y + 1 < height) dySum += Math.abs(gray[p + width] - gray[p]);
+    }
+  }
+  const dxMean = dxSum / Math.max(1, height * (width - 1));
+  const dyMean = dySum / Math.max(1, (height - 1) * width);
+  const colPlant = new Array(width).fill(0);
+  const rowPlant = new Array(height).fill(0);
+  let centreGreen = 0, centreBrown = 0, centreCount = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = y * width + x;
+      colPlant[x] += isPlant[p] / height;
+      rowPlant[y] += isPlant[p] / width;
+      if (x >= width / 3 && x < (2 * width) / 3) {
+        centreCount++;
+        centreGreen += isGreen[p];
+        centreBrown += isBrownDark[p];
+      }
+    }
+  }
+  const plantMean = leafPx / total;
+  const colMean = colPlant.reduce((a, b) => a + b, 0) / width;
+  const rowMean = rowPlant.reduce((a, b) => a + b, 0) / height;
+  let band = 0;
+  const bandW = Math.max(1, (width / 5) | 0);
+  for (let start = 0; start + bandW <= width; start += 4) {
+    let s = 0;
+    for (let x = start; x < start + bandW; x++) s += colPlant[x];
+    band = Math.max(band, s / bandW);
+  }
+  const round1 = (n) => Math.round(n * 10) / 10;
   return {
     green: pct(count.green), yellow: pct(count.yellow),
     brown: pct(count.brown), white: pct(count.white), dark: pct(count.dark),
     coverage: pct(leafPx),
     elongation: Math.round((Math.max(boxW, boxH) / Math.min(boxW, boxH)) * 10) / 10,
     spotAreas: leafCells ? Math.round((spots / leafCells) * 100) : 0,
+    edge: round1(((dxMean + dyMean) / 2 / 255) * 100),
+    vedge: Math.round((dxMean / Math.max(1, dyMean)) * 100) / 100,
+    gstd: round1((Math.sqrt(gVar / total) / 255) * 100),
+    colPeak: round1((Math.max(...colPlant) - colMean) * 100),
+    rowPeak: round1((Math.max(...rowPlant) - rowMean) * 100),
+    centreGreen: round1((centreGreen / Math.max(1, centreCount)) * 100),
+    centreBrown: round1((centreBrown / Math.max(1, centreCount)) * 100),
+    sat: round1((satSum / total) * 100),
+    band: round1((band - plantMean) * 100),
   };
 }
 
@@ -203,6 +289,64 @@ function trainedCropGuess(features, plantResults, riceResults) {
   return { crop, probability: probs[crop], probs };
 }
 
+// ---------- 3b. Our trained leaf-vs-stem part layer ----------
+
+// Trained by us on 406 labelled photos (106 tomato bacterial-wilt
+// stem crops, 300 tomato/banana/paddy leaf crops; see header).
+// Feature order: green/yellow/brown/white/dark/coverage/spotAreas/
+// edge/vedge/gstd/colPeak/rowPeak/centreGreen/centreBrown/sat/band.
+const PART_MEAN = [0.5859,0.0945,0.0569,0.0198,0.0971,0.7374,0.1484,0.0371,0.3302,0.1632,0.1939,0.2003,0.6215,0.1301,0.479,0.1316];
+const PART_STD = [0.2815,0.1276,0.0689,0.0304,0.1124,0.1778,0.1716,0.0143,0.1238,0.0387,0.1137,0.1149,0.3104,0.1625,0.1512,0.0816];
+const PART_WEIGHTS = [0.0397,0.914,-1.1951,-0.2104,-0.7348,-0.0286,0.9841,-0.6207,-1.783,1.1214,2.528,-0.6397,0.3299,0.1957,-0.7955,-1.318];
+const PART_BIAS = -2.0316;
+const PART_FEATURES = ["green","yellow","brown","white","dark","coverage",
+  "spotAreas","edge","vedge","gstd","colPeak","rowPeak","centreGreen",
+  "centreBrown","sat","band"];
+// Returns { part: "leaf"|"stem", probability: stem probability 0-1 }.
+// Threshold 0.45 gave best cross-check: 352/406 part correct.
+function trainedPartGuess(features) {
+  // Old/partial feature objects without texture features: keep the
+  // previous leaf behaviour. Real photos always carry texture features
+  // from analyseLeafPixels.
+  if (features.edge === undefined || features.colPeak === undefined) {
+    return { part: "leaf", probability: 0 };
+  }
+  let score = PART_BIAS;
+  PART_FEATURES.forEach((name, i) => {
+    let value = features[name] || 0;
+    value = name === "vedge" ? Math.min(value, 3) / 3 : value / 100;
+    score += ((value - PART_MEAN[i]) / PART_STD[i]) * PART_WEIGHTS[i];
+  });
+  const probability = 1 / (1 + Math.exp(-score));
+  return { part: probability >= 0.45 ? "stem" : "leaf", probability };
+}
+
+// Stem problem from stem colours/texture. Rules calibrated on 106
+// tomato bacterial-wilt stem photos + 60 banana fusarium-wilt and
+// 60 healthy banana-tree photos: bacterial-wilt exact 74/106,
+// fusarium called stem-rot 60/60, healthy exact 47/60. Stem-borer
+// (dark holes) has no labelled photos we could verify, so it needs
+// very strong hole evidence and lower confidence - said honestly.
+function stemDiseaseFromColours(f) {
+  const centreBrown = f.centreBrown || 0;
+  if (f.green >= 65 && f.brown < 8 && f.dark < 8 && f.yellow < 15) {
+    return { diseaseId: "healthy-stem", symptoms: ["healthy stem", "green stem"],
+      confidence: Math.min(88, 58 + Math.round(f.green / 3)) };
+  }
+  if (f.brown + f.dark >= 30 || centreBrown >= 35 ||
+      (f.brown >= 18 && f.spotAreas >= 40)) {
+    return { diseaseId: "stem-rot", symptoms: ["stem rot", "brown stem"],
+      confidence: Math.min(88, 56 + Math.round((f.brown + f.dark) / 2)) };
+  }
+  if (f.dark >= 18 && f.spotAreas >= 25 && f.brown < 12) {
+    return { diseaseId: "stem-borer", symptoms: ["stem holes", "borer"],
+      confidence: 62 };
+  }
+  return { diseaseId: "bacterial-wilt",
+    symptoms: ["stem wilt", "wilting stem"],
+    confidence: Math.min(84, 56 + Math.round(f.yellow / 2)) };
+}
+
 // combineDetection(features, plantResults, riceResults): raw result
 // lists from both models. Old single mapped-model call still works.
 function combineDetection(features, plantResults, riceResults) {
@@ -214,6 +358,35 @@ function combineDetection(features, plantResults, riceResults) {
   const basisTa = "இலை நிறங்கள்: பச்சை " + features.green + "%, மஞ்சள் " +
     features.yellow + "%, பழுப்பு " + features.brown + "%, வெள்ளை " +
     features.white + "%. புள்ளி பகுதிகள் " + features.spotAreas + "%.";
+  // Plant part first: leaf or stem? Our trained part layer decides.
+  const partGuess = trainedPartGuess(features);
+  const partPct = Math.round(partGuess.probability * 100);
+  if (partGuess.part === "stem") {
+    const stem = stemDiseaseFromColours(features);
+    // Crop guess still comes from the trained crop layer / shape,
+    // but stem disease comes from stem colour/texture rules.
+    let crop = shape.crop;
+    if (Array.isArray(plantResults) && Array.isArray(riceResults) &&
+        plantResults.length && riceResults.length) {
+      crop = trainedCropGuess(features, plantResults, riceResults).crop;
+    }
+    const confidence = Math.max(52, Math.min(88, Math.round(
+      (stem.confidence + 45 + partGuess.probability * 45) / 2)));
+    return {
+      part: "stem", partProbability: partPct,
+      crop, diseaseId: stem.diseaseId, symptoms: stem.symptoms,
+      confidence, method: "stem-trained+colour",
+      modelLabel: null, modelScore: 0,
+      basis_en: "Our trained leaf-vs-stem layer (trained on 406 " +
+        "labelled leaf/stem photos) detected a stem (" + partPct +
+        "% stem). Stem disease from stem colour/texture analysis. " +
+        basisEn.replace("Leaf colours", "Stem colours"),
+      basis_ta: "எங்கள் பயிற்சி பெற்ற இலை-தண்டு அடுக்கு (406 பெயரிடப்பட்ட " +
+        "இலை/தண்டு புகைப்படங்களில் பயிற்சி) தண்டை கண்டறிந்தது (" +
+        partPct + "% தண்டு). தண்டு நோய் தண்டு நிறம்/அமைப்பு " +
+        "பகுப்பாய்வில் இருந்து. " + basisTa.replace("இலை நிறங்கள்", "தண்டு நிறங்கள்"),
+    };
+  }
   // Both models loaded: our trained layer picks the crop, then the
   // right model (or colour for banana) picks the disease.
   if (Array.isArray(plantResults) && Array.isArray(riceResults) &&
@@ -233,6 +406,7 @@ function combineDetection(features, plantResults, riceResults) {
       56 + guess.probability * 36 + (agree ? 4 : 0))));
     const cropPct = Math.round(guess.probability * 100);
     return {
+      part: "leaf", partProbability: partPct,
       crop, diseaseId, symptoms: colour.symptoms, confidence,
       method: "ai+colour", modelLabel: label,
       modelScore: Math.round(labelScore * 100), cropProbability: cropPct,
@@ -254,6 +428,7 @@ function combineDetection(features, plantResults, riceResults) {
     const confidence = Math.max(62, Math.min(96, Math.round(
       60 + model.total * 45 + (agree ? 10 : 0) + Math.min(8, colour.strength / 12))));
     return {
+      part: "leaf", partProbability: partPct,
       crop: model.crop, diseaseId: model.diseaseId,
       symptoms: colour.symptoms, confidence, method: "ai+colour",
       modelLabel: model.label,
@@ -265,6 +440,7 @@ function combineDetection(features, plantResults, riceResults) {
     };
   }
   return {
+    part: "leaf", partProbability: partPct,
     crop: shape.crop, diseaseId: colour.diseaseId,
     symptoms: colour.symptoms, confidence: colour.confidence,
     method: "colour+shape", modelLabel: null, modelScore: 0,

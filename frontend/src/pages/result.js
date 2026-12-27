@@ -19,7 +19,7 @@ function pageResult() {
     <div class="card result-card">
       <img src="${state.photoUrl || IMG.leafDiseased}" alt="Leaf">
       <div class="result-info">
-        <div class="result-crop">${t(state.crop)} • ${esc(state.field.village)}</div>
+        <div class="result-crop">${t(state.crop)}${auto ? " " + (auto.part === "stem" ? t("stemWord") : t("leafWord")) : ""} • ${esc(state.field.village)}</div>
         <div class="result-name">${esc(mainName)}</div>
         <div class="result-name-sub">${esc(subName)}</div>
         <div class="sev-line"><span class="sev-dot ${r.seriousness}"></span>
@@ -28,8 +28,11 @@ function pageResult() {
         <div class="sev-bar"><div class="sev-fill" style="width:${sevPct}%"></div></div>
       </div>
     </div>
-    ${auto ? `<div class="card detect-basis"><b>${t("autoDetected")}: ${t(state.crop)} ${t("leafWord")} • ${r.confidence}%</b>
+    ${auto ? `<div class="card detect-basis"><b>${t("autoDetected")}: ${t(state.crop)} ${auto.part === "stem" ? t("stemWord") : t("leafWord")} • ${r.confidence}%</b>
       <p class="muted">${t("basisTitle")}: ${esc(LANG === "ta" ? auto.basis_ta : auto.basis_en)}</p>
+      <p class="muted">${t("wrongPart")}</p>
+      <div class="chips">${["leaf", "stem"].map((part) =>
+        `<button class="chip ${part === (auto.part || "leaf") ? "on" : ""}" onclick="correctPart('${part}')">${part === "stem" ? t("stemWord") : t("leafWord")}</button>`).join("")}</div>
       <p class="muted">${t("wrongCrop")}</p>
       <div class="chips">${["tomato", "banana", "paddy", "chilli", "maize"].map((c) =>
         `<button class="chip ${c === state.crop ? "on" : ""}" onclick="correctCrop('${c}')">${t(c)}</button>`).join("")}</div>
@@ -41,11 +44,11 @@ function pageResult() {
       ${LANG === "en" ? `<p class="advice-en">${esc(advice)}</p>` : ""}
     </div>
     <div class="card plan-card">
-      <div class="card-title">${t("planTitle")}</div>
+      <div class="card-title">${auto && auto.part === "stem" ? t("planTitleStem") : t("planTitle")}</div>
       ${plan.map((step, i) => `<div class="plan-step"><span class="plan-num">${i + 1}</span><p>${esc(step)}</p></div>`).join("")}
     </div>
     <div class="card actions-card">
-      ${actionRow("scissors", "#1e9e4a", t("removeLeaves"), t("removeLeavesSub"))}
+      ${auto && auto.part === "stem" ? actionRow("scissors", "#1e9e4a", t("removeStem"), t("removeStemSub")) : actionRow("scissors", "#1e9e4a", t("removeLeaves"), t("removeLeavesSub"))}
       ${actionRow("spray", "#1c7ed6", t("sprayGuide"), t("sprayGuideSub"))}
       ${actionRow("drop", "#f08c00", t("avoidWater"), t("avoidWaterSub"))}
       ${actionRow("cloud", "#1971c2", t("weatherAlert"),
@@ -85,5 +88,31 @@ async function correctCrop(crop) {
   state.result = checkLeaf(crop, disease ? disease.symptoms : state.symptoms,
     state.colours, weather);
   if (auto) { state.result.auto = auto; state.result.confidence = auto.confidence; }
+  pageResult();
+}
+
+// Optional correction only: farmer taps leaf/stem, result updates.
+async function correctPart(part) {
+  const auto = state.result.auto;
+  if (!auto || auto.part === part) return;
+  const weather = await getWeather();
+  let diseaseId, symptoms;
+  if (part === "stem") {
+    const stem = stemDiseaseFromColours(state.colours || {});
+    diseaseId = stem.diseaseId; symptoms = stem.symptoms;
+    auto.method = "stem-trained+colour";
+  } else {
+    const colour = diseaseFromColours(state.colours || {});
+    diseaseId = colour.diseaseId; symptoms = colour.symptoms;
+    auto.method = "colour+shape";
+  }
+  auto.part = part;
+  auto.diseaseId = diseaseId;
+  auto.symptoms = symptoms;
+  state.symptoms = symptoms;
+  state.result = checkLeaf(state.crop, symptoms, state.colours, weather);
+  state.result.auto = auto;
+  state.result.disease_id = diseaseId;
+  state.result.confidence = auto.confidence;
   pageResult();
 }

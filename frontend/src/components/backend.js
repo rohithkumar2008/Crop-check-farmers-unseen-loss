@@ -44,7 +44,7 @@ function applyWeather(result, weather) {
   const notesTa = [];
   const notesEn = [];
   // High humidity: fungus/disease spreads fast, so act today.
-  if (weather.humidity >= 80 && result.disease_en !== "Healthy Leaf") {
+  if (weather.humidity >= 80 && !result.disease_en.startsWith("Healthy")) {
     const levels = ["low", "medium", "high"];
     const next = Math.min(2, levels.indexOf(result.seriousness) + 1);
     result.seriousness = levels[next];
@@ -135,6 +135,34 @@ function improvementPlan(diseaseId) {
       ta: ["இன்று: மருந்து தேவையில்லை. வழக்கமான நீர் பாய்ச்சலை தொடரவும்.",
         "அடுத்த நாட்கள்: வாரம் ஒரு முறை இலைகளை சோதிக்கவும், சிறிய பிரச்சினை முன்கூட்டியே தெரியும்.",
         "7 நாட்களில்: மீண்டும் இலை புகைப்படம் எடுத்து பச்சையாக ஆரோக்கியமாக உள்ளதா என உறுதி செய்யவும்."] },
+    "stem-rot": {
+      en: ["Today: remove badly rotted stems/plants and destroy them away from the field. Improve drainage - no standing water near the stem base.",
+        "Next 2-3 days: keep the stem base dry, avoid wounding stems while working, and confirm treatment with the agriculture officer before any medicine.",
+        "After 7 days: take a stem photo again in this app. Brown rot should not climb higher on healthy stems."],
+      ta: ["இன்று: மிகவும் அழுகிய தண்டு/செடிகளை அகற்றி வயலுக்கு வெளியே அழிக்கவும். வடிகால் சரி செய்யவும் - தண்டு அடியில் நீர் தேங்கக்கூடாது.",
+        "அடுத்த 2-3 நாட்கள்: தண்டு அடியை உலர்வாக வைக்கவும், வேலை செய்யும் போது தண்டில் காயம் ஏற்படுத்தாதீர்கள், எந்த மருந்தும் முன் விவசாய அலுவலரிடம் சிகிச்சையை உறுதி செய்யவும்.",
+        "7 நாட்களில்: இந்த செயலியில் மீண்டும் தண்டு புகைப்படம் எடுக்கவும். பழுப்பு அழுகல் ஆரோக்கிய தண்டுகளில் மேலே ஏறக்கூடாது."] },
+    "bacterial-wilt": {
+      en: ["Today: remove wilting plants with roots and destroy them away from the field. Stop water flowing from sick to healthy plants.",
+        "Next 2-3 days: do not move soil/tools from the sick patch to healthy area without cleaning. Confirm next steps with the agriculture officer quickly.",
+        "After 7 days: take a stem photo again and count wilting plants. New wilting should stop; if it spreads, officer visit is urgent."],
+      ta: ["இன்று: வாடும் செடிகளை வேருடன் அகற்றி வயலுக்கு வெளியே அழிக்கவும். நோய் செடியில் இருந்து ஆரோக்கிய செடிக்கு நீர் பாய்வதை நிறுத்தவும்.",
+        "அடுத்த 2-3 நாட்கள்: நோய் பகுதியில் இருந்து மண்/கருவிகளை சுத்தம் செய்யாமல் ஆரோக்கிய பகுதிக்கு கொண்டு செல்லாதீர்கள். அடுத்த நடவடிக்கையை விவசாய அலுவலரிடம் விரைவாக உறுதி செய்யவும்.",
+        "7 நாட்களில்: மீண்டும் தண்டு புகைப்படம் எடுத்து வாடும் செடிகளை எண்ணவும். புதிய வாடல் நிற்க வேண்டும்; பரவினால் அலுவலர் வருகை அவசரம்."] },
+    "stem-borer": {
+      en: ["Today: cut and destroy badly bored stems with holes/dead heart. Check nearby stems for holes.",
+        "Next 2-3 days: monitor in the morning for new dead hearts. Confirm the correct control method with the agriculture officer before any spray.",
+        "After 7 days: take a stem photo again. New holes/dead hearts should stop appearing."],
+      ta: ["இன்று: ஓட்டை/இறந்த இதயம் உள்ள மிகவும் துளைக்கப்பட்ட தண்டுகளை வெட்டி அழிக்கவும். அருகில் உள்ள தண்டுகளில் ஓட்டை உள்ளதா என சோதிக்கவும்.",
+        "அடுத்த 2-3 நாட்கள்: காலையில் புதிய இறந்த இதயம் உள்ளதா என கவனிக்கவும். எந்த மருந்தும் தெளிக்கும் முன் சரியான கட்டுப்பாட்டு முறையை விவசாய அலுவலரிடம் உறுதி செய்யவும்.",
+        "7 நாட்களில்: மீண்டும் தண்டு புகைப்படம் எடுக்கவும். புதிய ஓட்டை/இறந்த இதயம் வருவது நிற்க வேண்டும்."] },
+    "healthy-stem": {
+      en: ["Today: no medicine needed. Continue regular watering and drainage.",
+        "Next days: check stems once a week for holes, brown patches or wilting.",
+        "After 7 days: take a stem photo again and confirm it stays green and firm."],
+      ta: ["இன்று: மருந்து தேவையில்லை. வழக்கமான நீர் பாய்ச்சலையும் வடிகாலையும் தொடரவும்.",
+        "அடுத்த நாட்கள்: வாரம் ஒரு முறை தண்டுகளில் ஓட்டை, பழுப்பு பகுதி அல்லது வாடல் உள்ளதா என சோதிக்கவும்.",
+        "7 நாட்களில்: மீண்டும் தண்டு புகைப்படம் எடுத்து பச்சையாக உறுதியாக உள்ளதா என உறுதி செய்யவும்."] },
   };
   return plans[diseaseId] || plans["leaf-spot"];
 }
