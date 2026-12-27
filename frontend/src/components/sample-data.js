@@ -1,5 +1,5 @@
 // Sample data mirror of database/sample-data/sample_data.json (Nittin).
-// Used when the backend is not running, so the demo always works.
+// The backend logic in components/backend.js reads this data.
 const SAMPLE_DATA = {
  "diseases": [
   {

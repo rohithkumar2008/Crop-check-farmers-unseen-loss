@@ -1,6 +1,6 @@
 // Screen 01 in the design photo: Satellite Field Health Map.
 function pageSatellite() {
-  const f = state.field;
+  const f = getField(state.field.id) || state.field; // backend data
   const healthyAc = (f.area_acres * (f.zones.healthy + f.zones.safe) / 100).toFixed(1);
   const needsAc = (f.area_acres * f.zones.diseased / 100).toFixed(1);
   const healthWord = f.health_score >= 75 ? t("good") : f.health_score >= 50 ? t("fair") : t("poor");

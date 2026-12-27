@@ -1,6 +1,6 @@
 // Profile tab: Settings (language English / Tamil) + farm location.
 function pageLocation() {
-  const options = SAMPLE_DATA.fields.map((f) =>
+  const options = getFields().map((f) =>
     `<option value="${f.id}" ${f.id === state.field.id ? "selected" : ""}>${esc(f.village)} — ${esc(f.crop)} (${f.area_acres} ${t("acres")})</option>`).join("");
   app().innerHTML = `
     ${screenHead(t("profileTitle"), "gear", "location")}
@@ -31,8 +31,8 @@ function pageLocation() {
 }
 function openField() {
   const typed = document.getElementById("village").value.trim().toLowerCase();
-  const byVillage = SAMPLE_DATA.fields.find((f) => f.village.toLowerCase() === typed);
-  const picked = SAMPLE_DATA.fields.find((f) => f.id === document.getElementById("fieldPick").value);
+  const byVillage = getFields().find((f) => f.village.toLowerCase() === typed);
+  const picked = getField(document.getElementById("fieldPick").value);
   state.field = byVillage || picked;
   go("satellite");
 }
@@ -43,7 +43,7 @@ function useGps() {
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       msg.textContent = `${t("yourPlace")}: ${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)} — ${t("gpsNear")}`;
-      state.field = SAMPLE_DATA.fields[0];
+      state.field = getFields()[0];
       setTimeout(() => go("satellite"), 900);
     },
     () => { msg.textContent = t("gpsOff"); });

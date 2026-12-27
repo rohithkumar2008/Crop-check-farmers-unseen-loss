@@ -1,5 +1,5 @@
 // Shared helpers, icons and app state (Akash Amalan / Rohithkumar).
-const state = { field: SAMPLE_DATA.fields[0], result: null, crop: "tomato",
+const state = { field: getFields()[0], result: null, crop: "tomato",
   symptoms: [], page: "home", photoUrl: null };
 const app = () => document.getElementById("app");
 const esc = (s) => String(s).replace(/[&<>\"]/g, (c) =>
@@ -96,40 +96,8 @@ function askExpert() {
   if (box) box.innerHTML = `<div class="officer">${icon("user", 18)} ${t("expertText")}</div>`;
 }
 
-// Same simple matching as backend/logic.py, for offline demo use.
-function localCheckLeaf(crop, symptoms) {
-  let best = null, bestScore = 0;
-  for (const d of SAMPLE_DATA.diseases) {
-    let score = d.crops.includes(crop) ? 1 : 0;
-    for (const s of symptoms)
-      for (const known of d.symptoms)
-        if (known.includes(s) || s.includes(known)) score += 2;
-    if (score > bestScore) { best = d; bestScore = score; }
-  }
-  if (!best || bestScore === 0) return {
-    status: "unknown", disease_ta: "அறிகுறிகளில் இருந்து தெளிவாக தெரியவில்லை",
-    disease_en: "Not clear from symptoms", confidence: 30, seriousness: "medium",
-    advice_ta: "பகல் வெளிச்சத்தில் தெளிவான இலை புகைப்படம் எடுத்து விவசாய அலுவலரை தொடர்பு கொள்ளவும்.",
-    advice_en: "Take a clear leaf photo in daylight and contact the agriculture officer.",
-    after_7_days_ta: "உண்மையான பிரச்சினை கவனிக்காமல் பரவினால், ஒரு வாரத்தில் இன்னும் அதிக செடிகள் பாதிக்கப்படலாம்.",
-    after_7_days_en: "If the real problem spreads unseen, more plants can be affected within a week.",
-    officer_confirm: true };
-  return { status: "ok", disease_ta: best.name_ta, disease_en: best.name_en,
-    confidence: Math.min(95, 50 + bestScore * 10), seriousness: best.seriousness,
-    advice_ta: best.advice_ta, advice_en: best.advice_en,
-    after_7_days_ta: best.after_7_days_ta, after_7_days_en: best.after_7_days_en,
-    officer_confirm: true };
-}
-// Try the Python backend first; fall back to local matching.
-async function checkLeaf(crop, symptoms) {
-  try {
-    const res = await fetch("/api/leaf-check", { method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ crop, symptoms }) });
-    if (res.ok) return await res.json();
-  } catch (e) { /* backend not running: demo fallback below */ }
-  return localCheckLeaf(crop, symptoms);
-}
+// Disease matching is backend logic: see components/backend.js
+// (checkLeaf, getFields, getField). Pages call it directly.
 function saveHistory(entry) {
   const list = JSON.parse(localStorage.getItem("cropCheckHistory") || "[]");
   list.unshift(entry);

@@ -83,6 +83,7 @@ function onPhoto(event) {
       else if (r > g && g > b) brown++;
     }
     const pct = (n) => Math.round((n / total) * 100);
+    state.colours = { green: pct(green), yellow: pct(yellow), brown: pct(brown) };
     document.getElementById("colourBox").textContent =
       `${t("leafColour")}: ${t("green")} ${pct(green)}% • ${t("yellow")} ${pct(yellow)}% • ${t("brown")} ${pct(brown)}%`;
     if (pct(brown) > 18 && !state.symptoms.includes("brown spots")) autoChip("brown spots");
@@ -94,9 +95,9 @@ function autoChip(value) {
   const btn = document.querySelector(`[data-s="${value}"]`);
   if (btn && !btn.classList.contains("on")) toggleSymptom(btn);
 }
-async function submitLeaf() {
+function submitLeaf() {
   state.crop = document.getElementById("crop").value;
-  state.result = await checkLeaf(state.crop, state.symptoms);
+  state.result = checkLeaf(state.crop, state.symptoms, state.colours); // backend logic
   saveHistory({ date: new Date().toLocaleString("en-IN"), crop: state.crop,
     village: state.field.village, disease_ta: state.result.disease_ta,
     disease_en: state.result.disease_en, seriousness: state.result.seriousness });

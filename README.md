@@ -1,0 +1,79 @@
+# Crop Check — Farmer's Unseen Loss
+
+KG HackForge, Problem Statement 6. A mobile-view web application that helps
+a farmer see crop problems early: **satellite view shows where the problem
+area is, a smartphone leaf photo confirms what the problem is, and advice
+comes mainly in Tamil with a 7-day warning if ignored.**
+
+## Screens
+1. **Home** — check field, check leaf, my reports.
+2. **Enter Location** — village name typing or GPS button, sample fields.
+3. **Satellite Field View** — green healthy, yellow/brown dry, red
+   diseased/stressed, dark green safe zones, health score, tap-zone guidance.
+4. **Leaf Check** — smartphone camera/upload photo with preview, simple leaf
+   colour percentage check, symptom tap chips. Crops: tomato, banana,
+   paddy, chilli, maize.
+5. **Result** — disease name mainly in Tamil plus English, confidence,
+   seriousness, solution steps, "what happens after 7 days if ignored"
+   warning, and an agriculture-officer confirmation line.
+6. **History / Reports** — past checks saved on the phone (localStorage).
+
+## How to run
+
+Open the live link https://cropcheck.vercel.app on a phone, or open
+`frontend/index.html` directly in a browser. No installation needed.
+
+The backend logic is inside the project structure, in
+`frontend/src/components/backend.js` (`checkLeaf`, `getFields`,
+`getField`), reading the field and leaf problem data from
+`database/sample-data/` (mirrored in
+`frontend/src/components/sample-data.js` so the static live link works
+without a server). There is no separate backend folder, because the
+team structure does not have one — see
+`docs/project-documentation/STRUCTURE-NOTE.md`.
+
+## Tests
+
+```bash
+node tests/test-backend.js
+```
+
+See `tests/test-checklist.md` for the manual phone-view checklist.
+
+## Project structure
+```text
+crop-check/
+├── frontend/src/
+│   ├── pages/          → your 6 screens              (Akash)
+│   ├── components/     → buttons, cards, map box     (Akash)
+│   ├── styles/         → colours, fonts              (Akash)
+│   └── assets/         → leaf and farm images        (Akash)
+├── database/
+│   └── sample-data/    → field + leaf problem data   (Nittin)
+├── docs/
+│   ├── screenshots/    → screen images               (Nivetha)
+│   ├── diagrams/       → architecture picture        (Rohit)
+│   └── project-documentation/ → PPT, user notes      (Nevethaa, Nivetha)
+├── tests/              → test checklist              (Nittin)
+├── README.md           → what it is, how to run      (Rohit)
+└── .gitignore
+```
+
+## Team
+- Akash Amalan — Team Lead, frontend owner
+- Rohithkumar — acting lead, Backend + AI Lead, integration
+- Nittin — data and testing
+- Nevetha R S — lead presenter, PPT content
+- Nivitha K — co-presenter, screenshots and user notes
+
+## Honest demo limits
+This is a hackathon prototype. Satellite zones are sample data, and leaf
+checking uses a simple colour check plus rule-based symptom matching — not
+a trained AI model and not a live satellite health service. Every result
+tells the farmer to confirm with the agriculture officer before strong
+medicine.
+
+## Future scope
+Real satellite health API for the farmer's location, trained leaf image
+model, weather alerts, Tamil voice advice, and an agriculture officer
+dashboard.
