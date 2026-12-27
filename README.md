@@ -111,7 +111,11 @@ Sentinel-2 L2A grid data (30 Nov 2026, Thanjavur area, 100 grid
 cells, mean NDVI 0.61, mean NDMI 0.22) is field-4 in
 `database/sample-data/` with attribution. Grid cells are image
 tiles, not verified farm boundaries, and low NDVI is a stress
-warning, not a disease diagnosis. Dataset photos are cleaner than real field photos, so field
+warning, not a disease diagnosis. Unwanted photos are gated: a face/object/blank photo shows
+"Leaf is not detected" with no disease result (gate tuned on the
+394 labelled leaf photos + 17 non-leaf photos: leaf accepted
+385/394, non-leaf rejected 16/17, faces 7/7; a dog-in-grass photo
+with real plants was the one accepted non-leaf). Dataset photos are cleaner than real field photos, so field
 accuracy will be lower; the farmer can correct the crop on the result
 screen if it is wrong. Banana disease still comes from leaf colour
 analysis (no free banana model we could verify in the browser).

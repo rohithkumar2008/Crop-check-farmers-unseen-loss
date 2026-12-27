@@ -17,7 +17,7 @@ for (const file of [
 }
 const { analyseLeafPixels, guessCropFromShape, diseaseFromColours,
   mapModelResults, combineDetection, trainedCropGuess, trainedPartGuess,
-  stemDiseaseFromColours, checkLeaf, improvementPlan } = sandbox;
+  stemDiseaseFromColours, leafPresenceGate, checkLeaf, improvementPlan } = sandbox;
 
 let passed = 0;
 function check(name, condition) {
@@ -206,5 +206,46 @@ check("camera permission error shows denied message key",
   cameraErrorKey({ name: "NotAllowedError" }) === "cameraDenied" &&
   cameraErrorKey({ name: "NotFoundError" }) === "cameraNotAvailable" &&
   cameraErrorKey(null) === "cameraNotAvailable");
+
+// Leaf/stem presence gate: unwanted photos get NO disease result.
+// Recorded face photo features + model scores (face scan bug report):
+// plant model wrongly said Bell Pepper 99%, rice model Invalid 99%.
+const faceFeatures = { green: 0, yellow: 18, brown: 11, white: 19, dark: 8,
+  coverage: 29, spotAreas: 20, centreGreen: 0, centreSkin: 38, skin: 51,
+  sat: 33, edge: 3.6, colPeak: 5, centreBrown: 10 };
+const facePlant = [{ label: "Bell Pepper with Bacterial Spot", score: 0.99 }];
+const faceRice = [{ label: "Invalid", score: 0.99 }];
+check("face photo rejected by gate, no leaf spot disease",
+  leafPresenceGate(faceFeatures, facePlant, faceRice).detected === false &&
+  combineDetection(faceFeatures, facePlant, faceRice).rejected === true &&
+  combineDetection(faceFeatures, facePlant, faceRice).diseaseId === null);
+// Blank wall / screenshot: white, low saturation, no green centre.
+check("blank wall photo rejected",
+  leafPresenceGate({ green: 0, yellow: 2, brown: 3, white: 78, dark: 0,
+    coverage: 5, centreGreen: 0, centreSkin: 4, sat: 6, edge: 0.4 },
+    null, null).detected === false);
+// Skin-tone synthetic photo (hand/face colours) rejected offline too.
+const skinPhoto = analyseLeafPixels(
+  makePixels([[[205, 150, 115], 0.75], [[90, 60, 45], 0.25]], 60, 60), 60, 60);
+check("skin-tone photo rejected, skin % measured",
+  skinPhoto.skin >= 50 && skinPhoto.centreSkin >= 50 &&
+  leafPresenceGate(skinPhoto, null, null).detected === false);
+// Real leaf features still accepted, even when rice model says
+// Invalid (banana is not a rice-model crop) if centre is green.
+check("green leaf accepted despite Invalid score",
+  leafPresenceGate({ green: 48, yellow: 8, brown: 6, white: 2, dark: 4,
+    coverage: 62, centreGreen: 55, centreSkin: 2, sat: 45, edge: 3 },
+    [{ label: "Tomato with Leaf Spot", score: 0.4 }],
+    [{ label: "Invalid", score: 0.92 }]).detected === true);
+check("diseased leaf synthetic photo accepted by gate",
+  leafPresenceGate(diseased, null, null).detected === true);
+check("healthy leaf synthetic photo accepted by gate",
+  leafPresenceGate(healthy, null, null).detected === true);
+// Borderline: low plant coverage but model very sure + not Invalid.
+check("borderline leaf rescued when model very confident",
+  leafPresenceGate({ green: 5, yellow: 3, brown: 8, white: 1, dark: 10,
+    coverage: 16, centreGreen: 6, centreSkin: 3, sat: 25, edge: 2 },
+    [{ label: "Tomato with Early Blight", score: 0.98 }],
+    [{ label: "Invalid", score: 0.01 }]).detected === true);
 
 console.log("\nAll " + passed + " auto-detect tests passed.");

@@ -79,6 +79,9 @@ const TEXT = {
     closeCamera: "Close camera", useCameraApp: "Use phone camera app",
     cameraDenied: "Camera permission denied. Allow camera for this site in browser settings, or use Upload from Gallery.",
     cameraNotAvailable: "Live camera is not available on this phone/browser. Use the phone camera app or Upload from Gallery.",
+    leafNotDetected: "Leaf is not detected",
+    leafNotDetectedSub: "Please take a clear photo of one leaf or stem inside the box.",
+    tryAgain: "Try Again",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -158,6 +161,9 @@ const TEXT = {
     closeCamera: "கேமராவை மூடவும்", useCameraApp: "கைப்பேசி கேமரா செயலியை பயன்படுத்தவும்",
     cameraDenied: "கேமரா அனுமதி மறுக்கப்பட்டது. உலாவி அமைப்புகளில் இந்த தளத்திற்கு கேமராவை அனுமதிக்கவும், அல்லது கேலரியில் இருந்து பதிவேற்றவும்.",
     cameraNotAvailable: "இந்த கைப்பேசி/உலாவியில் நேரடி கேமரா கிடைக்கவில்லை. கைப்பேசி கேமரா செயலியை அல்லது கேலரியில் இருந்து பதிவேற்றவும்.",
+    leafNotDetected: "இலை கண்டறியப்படவில்லை",
+    leafNotDetectedSub: "ஒரு இலை அல்லது தண்டின் தெளிவான புகைப்படத்தை பெட்டிக்குள் எடுக்கவும்.",
+    tryAgain: "மீண்டும் முயற்சிக்கவும்",
   },
 };
 

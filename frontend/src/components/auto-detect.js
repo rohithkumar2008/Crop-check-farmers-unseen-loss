@@ -30,6 +30,12 @@
 //      photos + 120 banana-tree photos (fusarium wilt / healthy):
 //      stem-rot, bacterial-wilt, stem-borer, healthy-stem. Honest
 //      lower confidence than leaf AI; farmer can correct leaf/stem.
+//   6. LEAF/STEM PRESENCE GATE (27 Dec 2026): a face/object photo
+//      must NOT get a disease. Gate score from green centre, plant
+//      coverage, skin-tone centre, saturation and the rice model's
+//      "Invalid" score. Tuned on 394 labelled leaf photos + 17
+//      non-leaf photos (7 faces, objects/scenes): leaf accepted
+//      385/394, non-leaf rejected 16/17, faces rejected 7/7.
 
 // ---------- 1. Leaf colour + shape analysis (pure, testable) ----------
 
@@ -78,7 +84,8 @@ function analyseLeafPixels(px, width, height) {
   const isPlant = new Uint8Array(total);
   const isGreen = new Uint8Array(total);
   const isBrownDark = new Uint8Array(total);
-  let satSum = 0;
+  const isSkin = new Uint8Array(total);
+  let satSum = 0, skinPx = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4, p = y * width + x;
@@ -95,6 +102,11 @@ function analyseLeafPixels(px, width, height) {
       if (kind === "green" || kind === "yellow" || kind === "brown") isPlant[p] = 1;
       if (kind === "green") isGreen[p] = 1;
       if (kind === "brown" || kind === "dark") isBrownDark[p] = 1;
+      // Skin-tone rule (face/hand): red clearly above green/blue.
+      // Yellow/brown diseased leaves can also match, so the gate
+      // below combines this with green centre + model scores.
+      if (r > 80 && g > 30 && b > 15 && r > g + 12 && r > b + 20 &&
+          hi - lo > 18) { isSkin[p] = 1; skinPx++; }
     }
   }
   let dxSum = 0, dySum = 0, gMean = 0;
@@ -113,7 +125,7 @@ function analyseLeafPixels(px, width, height) {
   const dyMean = dySum / Math.max(1, (height - 1) * width);
   const colPlant = new Array(width).fill(0);
   const rowPlant = new Array(height).fill(0);
-  let centreGreen = 0, centreBrown = 0, centreCount = 0;
+  let centreGreen = 0, centreBrown = 0, centreSkin = 0, centreCount = 0;
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const p = y * width + x;
@@ -123,6 +135,7 @@ function analyseLeafPixels(px, width, height) {
         centreCount++;
         centreGreen += isGreen[p];
         centreBrown += isBrownDark[p];
+        centreSkin += isSkin[p];
       }
     }
   }
@@ -150,6 +163,8 @@ function analyseLeafPixels(px, width, height) {
     rowPeak: round1((Math.max(...rowPlant) - rowMean) * 100),
     centreGreen: round1((centreGreen / Math.max(1, centreCount)) * 100),
     centreBrown: round1((centreBrown / Math.max(1, centreCount)) * 100),
+    skin: pct(skinPx),
+    centreSkin: round1((centreSkin / Math.max(1, centreCount)) * 100),
     sat: round1((satSum / total) * 100),
     band: round1((band - plantMean) * 100),
   };
@@ -357,9 +372,52 @@ function stemDiseaseFromColours(f) {
     confidence: Math.min(84, 56 + Math.round(f.yellow / 2)) };
 }
 
+// Leaf/stem presence gate: is there really a leaf/stem in the photo?
+// Face/skin, blank wall, hand, object, screenshot -> rejected, and
+// the farmer sees "Leaf is not detected" with no disease result.
+// Score tuned on labelled photos (see header). Borderline rescue:
+// model very sure + not Invalid, vivid yellow banana leaf, or a
+// trained stem part with plant coverage. Unsure -> reject with
+// guidance rather than a fake disease.
+function leafPresenceGate(features, plantResults, riceResults) {
+  const f = features || {};
+  const centreGreen = f.centreGreen || 0;
+  const centreSkin = f.centreSkin || 0;
+  const coverage = f.coverage || 0;
+  const invalid = sumScores(riceResults, "Invalid");
+  const plantTop = plantResults && plantResults[0] ? plantResults[0].score : 0;
+  let score = 0;
+  score += centreGreen >= 15 ? 3 : centreGreen >= 8 ? 2 : centreGreen >= 4 ? 1 : 0;
+  score += coverage >= 50 ? 2 : coverage >= 30 ? 1 : 0;
+  score += (f.green || 0) >= 20 ? 2 : (f.green || 0) >= 10 ? 1 : 0;
+  score -= centreSkin >= 40 ? 3 : centreSkin >= 25 ? 2 : 0;
+  if ((f.white || 0) >= 35) score -= 1;      // blank wall / screenshot
+  if ((f.sat || 0) < 12) score -= 1;         // washed-out / blank photo
+  if (coverage >= 70 && (f.sat || 0) >= 55) score += 2; // yellow banana leaf
+  if (plantTop >= 0.9 && invalid < 0.5) score += 2;     // model very sure
+  // Rice model "Invalid" is a strong unwanted-photo signal, unless
+  // the centre is clearly green (banana leaves also score Invalid).
+  if (invalid >= 0.85) score -= centreGreen < 15 ? 4 : 3;
+  // Stem rescue: trained part layer says stem + real plant coverage,
+  // but never when the centre is mostly skin (face/hand).
+  const part = trainedPartGuess(f);
+  if (part.part === "stem" && coverage >= 45 && centreSkin < 40) score += 3;
+  return { detected: score >= 2, score,
+    skinCentre: Math.round(centreSkin), invalid: Math.round(invalid * 100) };
+}
+
 // combineDetection(features, plantResults, riceResults): raw result
 // lists from both models. Old single mapped-model call still works.
 function combineDetection(features, plantResults, riceResults) {
+  // Unwanted photo (face/object/blank): no crop, no disease, no result.
+  const gate = leafPresenceGate(features, plantResults, riceResults);
+  if (!gate.detected) {
+    return { rejected: true, part: null, crop: null, diseaseId: null,
+      symptoms: [], confidence: 0, method: "not-detected", gate,
+      modelLabel: null, modelScore: 0,
+      basis_en: "Leaf is not detected in this photo.",
+      basis_ta: "இந்த புகைப்படத்தில் இலை கண்டறியப்படவில்லை." };
+  }
   const shape = guessCropFromShape(features);
   const colour = diseaseFromColours(features);
   const basisEn = "Leaf colours: green " + features.green + "%, yellow " +

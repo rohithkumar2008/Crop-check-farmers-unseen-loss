@@ -307,6 +307,10 @@ html[lang="ta"] .weather-sample { line-height: 1.5; }
 .detect-disease { font-size: 16px; font-weight: 700; margin: 5px 0; line-height: 1.5; }
 .detect-card small { color: #44543f; line-height: 1.5; }
 .detect-basis p { margin-top: 6px; }
+.reject-card { background: #fff6ec; border-color: #f2c184; color: #6b4a26; }
+.reject-card p { margin: 6px 0 4px; font-size: 15px; line-height: 1.6; }
+.reject-card .big-btn { margin: 10px 0 2px; }
+html[lang="ta"] .reject-card p { line-height: 1.75; }
 .correct-card summary { font-weight: 700; color: #14532d; cursor: pointer;
   font-size: 15.5px; line-height: 1.5; padding: 2px 0 8px; }
 .plan-step { display: flex; gap: 11px; margin: 11px 0; align-items: flex-start; }

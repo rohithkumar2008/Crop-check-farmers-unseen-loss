@@ -71,3 +71,9 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] Invalid or blurry image → low confidence / request clearer photo.
 - [ ] Unsupported crop/disease photo → uncertainty shown, correction chips work.
 - [ ] Field coordinates: Thanjavur area field-4 selected from location list.
+
+## Leaf not detected gate
+- [ ] Face photo scan -> "Leaf is not detected", no disease, no history entry.
+- [ ] Blank wall / object / screenshot photo -> same message, Try Again
+      reopens camera, Upload from Gallery works.
+- [ ] Clear leaf and stem photos still give crop + disease result.

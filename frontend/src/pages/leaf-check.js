@@ -19,6 +19,7 @@ function recentCard(img, name, sub, ok) {
 function pageLeaf() {
   state.symptoms = [];
   state.detection = null;
+  state.rejectedPhoto = false;
   preloadPlantModel(); // load AI model in background; not scanning yet
   const hist = getHistory().slice(0, 3);
   const recent = hist.length
@@ -239,7 +240,26 @@ async function scanPhoto(photoUrl) {
   bar.style.width = "100%";
   wrap.classList.remove("scanning");
   wrap.classList.add("scanned");
+  // Unwanted photo (face/object/blank): clear message, no disease,
+  // no result screen, no history entry. Farmer can try again.
+  if (detection.rejected) {
+    state.detection = null;
+    state.rejectedPhoto = true;
+    state.symptoms = [];
+    pctBox.textContent = t("leafNotDetected");
+    status.innerHTML = `${icon("leaf", 15)} ${t("leafNotDetected")}`;
+    document.getElementById("colourBox").textContent = "";
+    document.getElementById("detectBox").innerHTML = `
+      <div class="detect-card reject-card">
+        <b>${t("leafNotDetected")}</b>
+        <p>${t("leafNotDetectedSub")}</p>
+        <button class="big-btn" onclick="openCamera()">${t("tryAgain")}</button>
+        <button class="big-btn alt" onclick="document.getElementById('photoGal').click()">${t("uploadGallery")}</button>
+      </div>`;
+    return;
+  }
   state.detection = detection;
+  state.rejectedPhoto = false;
   state.crop = detection.crop;
   state.symptoms = detection.symptoms;
   const cropSel = document.getElementById("crop");
@@ -287,6 +307,9 @@ function leafFeaturesFromPhoto(photoUrl) {
 }
 
 async function submitLeaf() {
+  // Rejected unwanted photo: no disease result, even manually,
+  // until a new leaf/stem photo is scanned and accepted.
+  if (state.rejectedPhoto && !state.detection) return;
   const cropSel = document.getElementById("crop");
   if (!state.detection && cropSel) state.crop = cropSel.value;
   // Frontend temperature/weather goes into the backend disease check.
