@@ -494,3 +494,11 @@ html[data-theme="dark"] .reminder-card.due, html[data-theme="dark"] .reminder-ca
   background: #33240f; border-color: #f08c00; }
 html[data-theme="dark"] .reminder-card.due b, html[data-theme="dark"] .reminder-card.overdue b { color: #ffd8a8; }
 html[data-theme="dark"] .compare-row small { color: #a9c2ad; }
+
+/* Share / download report buttons (satellite + leaf result) */
+.report-btns { display: flex; gap: 10px; margin: 14px 0 4px; }
+.report-btns > button { flex: 1; padding: 14px 6px; border-radius: 15px;
+  font-size: 15px; font-weight: 700; cursor: pointer; }
+html[lang="ta"] .report-btns > button { font-size: 14px; line-height: 1.5; }
+html[data-theme="dark"] .report-btns .btn-white { background: #16261b; color: #f2f8f2; border-color: #2e5c3e; }
+

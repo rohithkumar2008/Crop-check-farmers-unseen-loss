@@ -43,6 +43,13 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    app is opened, plus a browser notification on the due day only if
    the farmer allowed notifications.
 6. **History / Reports** — past checks saved on the phone (localStorage).
+7. **Shareable reports** — satellite field health report and leaf
+   result report can be shared (native share sheet), sent by WhatsApp,
+   or downloaded as a text file, in Tamil/English. The satellite
+   screen also has an "Update satellite image" button that fetches
+   fresh Esri World Imagery tiles (cache-bust, latest available image,
+   not live) and re-runs the health % analysis for the same
+   GPS/village land.
 
 ## How to run
 
@@ -66,6 +73,7 @@ node tests/test-weather.js
 node tests/test-auto-detect.js
 node tests/test-satellite.js
 node tests/test-reminder.js
+node tests/test-report.js
 ```
 
 See `tests/test-checklist.md` for the manual phone-view checklist.

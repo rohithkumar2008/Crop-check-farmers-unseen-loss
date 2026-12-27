@@ -80,6 +80,7 @@ function pageResult() {
     <p id="listenMsg" class="muted center"></p>
     <div id="expertBox"></div>
     <p class="officer-line">${icon("shield", 17)} ${t("officerLine")}</p>
+    ${reportButtonsHtml("Leaf")}
     <button class="big-btn alt" onclick="go('leaf')">${t("checkAnother")}</button>`;
   // Backend already used temperature/weather; only fetch if note missing.
   if (!r.weather_note_en) loadWeatherAdvice();

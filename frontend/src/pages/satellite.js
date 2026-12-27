@@ -11,6 +11,8 @@ const SAT_ZOOM = 16;
 const SAT_PLACES = ["placeNW", "placeN", "placeNE", "placeW", "placeCentre",
   "placeE", "placeSW", "placeS", "placeSE"]; // 3x3 grid, row by row
 let satCache = {}; // "lat,lon" -> analysis result
+let satVersion = 0; // cache-bust stamp set by "Update satellite image"
+let satUpdatedAt = null; // when tiles were last fetched fresh
 
 function satelliteTileXY(latitude, longitude, zoom) {
   const n = Math.pow(2, zoom);
@@ -22,8 +24,11 @@ function satelliteTileXY(latitude, longitude, zoom) {
 }
 function satelliteTileUrl(latitude, longitude, zoom, dx, dy) {
   const c = satelliteTileXY(latitude, longitude, zoom);
-  return "https://server.arcgisonline.com/ArcGIS/rest/services/" +
+  const url = "https://server.arcgisonline.com/ArcGIS/rest/services/" +
     "World_Imagery/MapServer/tile/" + zoom + "/" + (c.y + dy) + "/" + (c.x + dx);
+  // Refresh adds a version stamp so the browser fetches fresh tiles
+  // instead of showing its cached copy (Esri cache is 1 day).
+  return satVersion ? url + "?v=" + satVersion : url;
 }
 function satelliteTilesHtml(latitude, longitude) {
   let tiles = "";
@@ -43,6 +48,21 @@ function satelliteFallback() {
   const img = document.getElementById("satFallbackImg");
   if (img) img.style.display = "block";
   if (note) note.textContent = t("satelliteFallback");
+}
+
+// "Update satellite image": fetch fresh Esri tiles (cache-bust),
+// re-run the health % analysis, keep the same GPS/village centre.
+function updateSatelliteImage() {
+  satVersion = Date.now();
+  satUpdatedAt = new Date();
+  satCache = {};
+  pageSatellite(); // same centre from state, fresh tiles + analysis
+}
+function satUpdatedLine() {
+  if (!satUpdatedAt) return "";
+  const time = satUpdatedAt.toLocaleTimeString(
+    LANG === "ta" ? "ta-IN" : "en-IN", { hour: "numeric", minute: "2-digit" });
+  return t("satUpdatedAt").replace("{time}", time);
 }
 
 // --- Pixel classifier: one satellite pixel -> land class ---
@@ -108,9 +128,9 @@ function analyseSatellitePixels(data, width, height) {
 
 // Load the 9 tiles into a canvas and analyse the centre 50% land area
 // (the dashed box on the map). Calls back with result or null.
-function analyseSatelliteImage(latitude, longitude, done) {
+function analyseSatelliteImage(latitude, longitude, done, force) {
   const key = latitude.toFixed(4) + "," + longitude.toFixed(4);
-  if (satCache[key]) { done(satCache[key]); return; }
+  if (!force && satCache[key]) { done(satCache[key]); return; }
   const canvas = document.createElement("canvas");
   canvas.width = 384; canvas.height = 384;
   const ctx = canvas.getContext("2d");
@@ -230,6 +250,9 @@ function pageSatellite() {
       <span class="sat-attrib">Esri, Maxar, Earthstar Geographics</span>
     </div>
     <p class="muted sat-note" id="satNote">${t("satelliteReal")} • ${t("satelliteNote")}</p>
+    <p class="muted sat-note" id="satUpdatedLine">${satUpdatedLine()}</p>
+    <button class="big-btn alt" onclick="updateSatelliteImage()">↻ ${t("updateSatImage")}</button>
+    ${reportButtonsHtml("Satellite")}
     <div class="stat-row" id="satStatRow"></div>
     <button class="insight-card" onclick="go('leaf')">
       <span class="insight-ic">${icon("pulse", 24)}</span>
@@ -283,6 +306,7 @@ function pageSatellite() {
       needs: f.zones.diseased, other: f.zones.safe || 0, health: f.health_score };
     const body = document.getElementById("satHealthBody");
     if (body) body.innerHTML = satHealthPanelHtml(ndvi, t("satRealNdviNote"));
+    lastSatReport = { analysis: ndvi, place: placeLine, unhealthyPlace: null };
     showStats(ndvi);
     const guide = document.getElementById("zoneGuide");
     if (guide) guide.textContent = (LANG === "ta" ? f.note_ta : f.note_en);
@@ -297,6 +321,7 @@ function pageSatellite() {
         const sample = { healthy: f.zones.healthy, moderate: f.zones.dry,
           needs: f.zones.diseased, other: f.zones.safe || 0, health: f.health_score };
         body.innerHTML = satHealthPanelHtml(sample, t("satAnalysisFailed"));
+        lastSatReport = { analysis: sample, place: placeLine, unhealthyPlace: null };
         showStats(sample);
       }
       if (guide && !isNdviField) guide.textContent =
@@ -304,6 +329,12 @@ function pageSatellite() {
       return;
     }
     showPinsAndPlace(a); // which place is unhealthy / healthy, from image colours
+    if (isNdviField && lastSatReport) {
+      lastSatReport.unhealthyPlace = satPlaceName(a.worstCell);
+    } else {
+      lastSatReport = { analysis: a, place: placeLine,
+        unhealthyPlace: satPlaceName(a.worstCell) };
+    }
     if (!isNdviField) {
       if (body) body.innerHTML = satHealthPanelHtml(a, t("satEstimateNote"));
       showStats(a);
