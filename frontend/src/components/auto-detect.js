@@ -276,11 +276,11 @@ const TRAINED_WEIGHTS = [
   [0.5389,0.4427,1.2077,-1.0721,-1.1173],
 ];
 function sumScores(results, match) {
-  return (results || []).filter((r) => r.label.includes(match))
+  return (Array.isArray(results) ? results : []).filter((r) => r.label.includes(match))
     .reduce((sum, r) => sum + r.score, 0);
 }
 function topOf(results, match) {
-  const mine = (results || []).filter((r) => r.label.includes(match));
+  const mine = (Array.isArray(results) ? results : []).filter((r) => r.label.includes(match));
   return mine.length ? mine.reduce((a, b) => (b.score > a.score ? b : a)) : null;
 }
 // Build the 19 training features from both models + colour/shape.
@@ -388,8 +388,15 @@ function leafPresenceGate(features, plantResults, riceResults) {
   const centreSkin = f.centreSkin || 0;
   const coverage = f.coverage || 0;
   const invalid = sumScores(riceResults, "Invalid");
+  // Dry maize cob/leaf is yellow-brown and looks like skin colour,
+  // but both AI models agree it is Corn -> accept (faces/wrong
+  // leaves do not get Corn agreement from both models).
+  const plantCorn = plantResults
+    ? sumScores(plantResults, "Corn (Maize)") : 0;
+  const riceCorn = riceResults ? sumScores(riceResults, "Corn___") : 0;
+  const cornAgree = plantCorn >= 0.3 && riceCorn >= 0.3;
   const plantTop = plantResults && plantResults[0] ? plantResults[0].score : 0;
-  let score = 0;
+  let score = cornAgree ? 3 : 0;
   score += centreGreen >= 15 ? 3 : centreGreen >= 8 ? 2 : centreGreen >= 4 ? 1 : 0;
   score += coverage >= 50 ? 2 : coverage >= 30 ? 1 : 0;
   score += (f.green || 0) >= 20 ? 2 : (f.green || 0) >= 10 ? 1 : 0;
@@ -505,7 +512,12 @@ function combineDetection(features, plantResults, riceResults) {
   if (Array.isArray(plantResults) && Array.isArray(riceResults) &&
       plantResults.length && riceResults.length) {
     const guess = trainedCropGuess(features, plantResults, riceResults);
-    const crop = guess.crop;
+    let crop = guess.crop;
+    // Both AI models agree Corn (dry maize cob/leaf): trust the
+    // models over yellow-brown colours that look like banana.
+    const cornAgree = sumScores(plantResults, "Corn (Maize)") >= 0.3 &&
+      sumScores(riceResults, "Corn___") >= 0.3;
+    if (cornAgree && crop !== "maize") crop = "maize";
     let diseaseId = colour.diseaseId, label = null, labelScore = 0;
     const match = { tomato: "Tomato", chilli: "Bell Pepper",
       maize: "Corn (Maize)", paddy: "Rice___" }[crop];
@@ -529,8 +541,8 @@ function combineDetection(features, plantResults, riceResults) {
     const riceSupport = sumScores(riceResults, "Rice___") +
       sumScores(riceResults, "Corn___");
     const bananaPaddyPair = [crop, secondCrop].sort().join() === "banana,paddy";
-    const unsure = margin < 0.25 || (bananaPaddyPair && margin < 0.4) ||
-      (crop === "banana" && plantSupport < 0.3 && riceSupport < 0.3);
+    const unsure = !cornAgree && (margin < 0.25 || (bananaPaddyPair && margin < 0.4) ||
+      (crop === "banana" && plantSupport < 0.3 && riceSupport < 0.3));
     let confidence = Math.max(58, Math.min(96, Math.round(
       56 + guess.probability * 36 + (agree ? 4 : 0))));
     if (unsure) confidence = Math.min(confidence, margin < 0.1 ? 62 : 68);

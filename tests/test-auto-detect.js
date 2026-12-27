@@ -335,4 +335,19 @@ check("manual alternative opens and clears rejected block",
   sandbox.state.manualCheck === true &&
   sandbox.state.rejectedPhoto === false && manualCard.open === true);
 
+// Dry maize cob (Mr Rohith screenshot) was "Leaf is not detected":
+// yellow-brown skin-like colours, but both models agree Corn.
+const maizeCob = combineDetection(
+  { green: 6, yellow: 40, brown: 29, white: 14, dark: 4, coverage: 75,
+    spotAreas: 20, elongation: 1, centreGreen: 4, centreSkin: 80,
+    sat: 45, edge: 6.7, colPeak: 25 },
+  [{ label: "Corn (Maize) with Cercospora and Gray Leaf Spot", score: 0.217 },
+   { label: "Corn (Maize) with Northern Leaf Blight", score: 0.111 },
+   { label: "Corn (Maize) with Common Rust", score: 0.059 }],
+  [{ label: "Corn___Gray_Leaf_Spot", score: 0.381 },
+   { label: "Invalid", score: 0.328 },
+   { label: "Wheat___Brown_Rust", score: 0.227 }]);
+check("dry maize cob accepted as maize, not rejected",
+  maizeCob.rejected !== true && maizeCob.crop === "maize");
+
 console.log("\nAll " + passed + " auto-detect tests passed.");
