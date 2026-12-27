@@ -116,6 +116,7 @@ const TEXT = {
 };
 
 let LANG = localStorage.getItem("cropCheckLang") || "en"; // default: fully English
+document.documentElement.lang = LANG === "ta" ? "ta" : "en"; // alignment rules from first load
 function t(key) { return (TEXT[LANG] && TEXT[LANG][key]) || TEXT.en[key] || key; }
 function setLang(lang) {
   LANG = lang;

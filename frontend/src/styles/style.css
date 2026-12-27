@@ -211,3 +211,59 @@ input[type=text], select { width: 100%; padding: 13px 14px; font-size: 16px;
   border-radius: 50%; background: linear-gradient(180deg, #1da34c, #14873c); color: #fff;
   align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(30,158,74,.42); }
 .bottom-nav .scan-btn.active { background: linear-gradient(180deg, #14532d, #1da34c); }
+
+/* Tamil mode alignment: Tamil words are longer, so text must wrap inside
+   its card/button instead of pushing the layout. English mode is unchanged. */
+.menu-text, .farm-text, .result-info, .action-row > div, .tip-card > div,
+.warn-card > div, .insight-card > span, .next-card > span { min-width: 0; }
+button, .pill, .chip, .scan-chip, .ndvi-chip { overflow-wrap: break-word; }
+html[lang="ta"] body { line-height: 1.5; }
+html[lang="ta"] main { padding-bottom: 118px; }
+html[lang="ta"] .hero-sub { letter-spacing: 1px; font-size: 14px; line-height: 1.45; }
+html[lang="ta"] .tagline { line-height: 1.6; }
+html[lang="ta"] .pill { display: flex; width: fit-content; max-width: 100%;
+  line-height: 1.5; font-size: 13px; }
+html[lang="ta"] .home-title { font-size: 21px; line-height: 1.5; }
+html[lang="ta"] .menu-text b { font-size: 15px; line-height: 1.45; }
+html[lang="ta"] .menu-text small { line-height: 1.55; }
+html[lang="ta"] .screen-head h1 { flex: 1; min-width: 0; font-size: 16.5px; line-height: 1.45; }
+html[lang="ta"] .page-title { font-size: 24px; line-height: 1.4; letter-spacing: 0; }
+html[lang="ta"] .loc-line { line-height: 1.6; }
+html[lang="ta"] .farm-text b { line-height: 1.45; }
+html[lang="ta"] .farm-text small { display: block; line-height: 1.5; }
+html[lang="ta"] .map-legend { max-width: 57%; }
+html[lang="ta"] .map-legend button { font-size: 12px; line-height: 1.4; text-align: left; }
+html[lang="ta"] .ndvi-chip { max-width: 37%; text-align: center; line-height: 1.4; font-size: 12px; }
+html[lang="ta"] .stat-row { align-items: stretch; }
+html[lang="ta"] .stat-card { display: flex; flex-direction: column; align-items: center; }
+html[lang="ta"] .stat-lab { font-size: 11.5px; line-height: 1.5; }
+html[lang="ta"] .stat-link, html[lang="ta"] .stat-good { line-height: 1.45; }
+html[lang="ta"] .scan-chip { max-width: 47%; font-size: 11.5px; line-height: 1.4;
+  text-align: center; padding: 7px 10px; }
+html[lang="ta"] .two-btns > button, html[lang="ta"] .two-btns > label {
+  font-size: 14px; line-height: 1.45; justify-content: center; min-height: 86px; }
+html[lang="ta"] .tip-card p, html[lang="ta"] .action-row p,
+html[lang="ta"] .warn-card p, html[lang="ta"] .muted { line-height: 1.65; }
+html[lang="ta"] .chip { font-size: 13.5px; line-height: 1.45; }
+html[lang="ta"] .big-btn { font-size: 15.5px; line-height: 1.5; padding: 15px 12px; }
+html[lang="ta"] .recent-head b { font-size: 15px; line-height: 1.45; }
+html[lang="ta"] .recent-head button { flex: none; }
+html[lang="ta"] .rc-body { padding-right: 22px; min-height: 64px; }
+html[lang="ta"] .rc-body b { white-space: normal; overflow: visible; text-overflow: clip;
+  font-size: 12.5px; line-height: 1.45; }
+html[lang="ta"] .rc-body small { line-height: 1.5; }
+html[lang="ta"] .result-card { align-items: flex-start; }
+html[lang="ta"] .result-card > img { width: 92px; height: 92px; }
+html[lang="ta"] .result-name { font-size: 21px; line-height: 1.4; letter-spacing: 0; }
+html[lang="ta"] .result-name-sub { font-size: 14.5px; line-height: 1.45; }
+html[lang="ta"] .sev-line { flex-wrap: wrap; line-height: 1.5; }
+html[lang="ta"] .sev-pct { margin-left: 0; }
+html[lang="ta"] .advice-head b { min-width: 0; line-height: 1.45; }
+html[lang="ta"] .ta-pill { flex: none; }
+html[lang="ta"] .action-row b, html[lang="ta"] .warn-card b { line-height: 1.5; }
+html[lang="ta"] .card-title, html[lang="ta"] .lab { line-height: 1.5; }
+html[lang="ta"] .bottom-nav { align-items: stretch; }
+html[lang="ta"] .bottom-nav button { font-size: 10.5px; line-height: 1.35;
+  min-height: 54px; justify-content: flex-start; min-width: 0; }
+html[lang="ta"] .bottom-nav button span { overflow-wrap: break-word; }
+html[lang="ta"] .bottom-nav .scan-btn { align-self: center; min-height: 58px; }
