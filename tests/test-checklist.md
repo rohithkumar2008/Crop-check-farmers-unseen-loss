@@ -25,6 +25,9 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
       starts (scan line, grid, pulse, progress %) on the actual photo.
 - [ ] After scan: crop + disease + confidence % auto-detected, farmer did
       not select crop/symptoms manually; result opens automatically.
+- [ ] Trained crop layer: banana and paddy leaf photos auto-detect as
+      banana/paddy (not tomato/maize); basis line mentions our trained
+      layer + 2 AI models. First scan needs internet for model download.
 - [ ] Result: solution, improvement plan (today / next days / 7-day
       check), detection basis; wrong-crop correction chips work.
 - [ ] Offline: AI model cannot load → colour/shape result still shows

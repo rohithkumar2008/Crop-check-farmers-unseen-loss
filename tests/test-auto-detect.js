@@ -16,7 +16,8 @@ for (const file of [
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), sandbox);
 }
 const { analyseLeafPixels, guessCropFromShape, diseaseFromColours,
-  mapModelResults, combineDetection, checkLeaf, improvementPlan } = sandbox;
+  mapModelResults, combineDetection, trainedCropGuess, checkLeaf,
+  improvementPlan } = sandbox;
 
 let passed = 0;
 function check(name, condition) {
@@ -95,6 +96,38 @@ const offline = combineDetection(diseased, null);
 check("offline fallback still auto-detects",
   offline.method === "colour+shape" && offline.diseaseId === "leaf-spot" &&
   offline.confidence >= 70);
+
+// Our trained crop layer, real recorded model outputs 27 Dec 2026.
+// Paddy photo: plant model wrongly says maize 98%, rice model says
+// Rice Brown Spot ~100% -> trained layer must pick paddy (old pipeline
+// got paddy 0/100; trained layer cross-check was paddy 95/100).
+const paddyFeatures = { green: 67, yellow: 13, brown: 2, white: 0, dark: 0,
+  coverage: 82, elongation: 1, spotAreas: 4, aspect: 1 };
+const paddyPlant = [{ label: "Corn (Maize) with Northern Leaf Blight", score: 0.978 },
+  { label: "Corn (Maize) with Cercospora and Gray Leaf Spot", score: 0.009 }];
+const paddyRice = [{ label: "Rice___Brown_Spot", score: 0.999 },
+  { label: "Rice___Leaf_Blast", score: 0.001 }];
+check("trained layer picks paddy, not maize",
+  trainedCropGuess(paddyFeatures, paddyPlant, paddyRice).crop === "paddy");
+const paddyDetect = combineDetection(paddyFeatures, paddyPlant, paddyRice);
+check("paddy auto-detected with leaf-spot disease",
+  paddyDetect.crop === "paddy" && paddyDetect.diseaseId === "leaf-spot" &&
+  paddyDetect.basis_en.includes("274 labelled"));
+// Banana photo (sigatoka): neither model has banana; trained layer
+// learned the pattern (cross-check banana 61/64, old pipeline 0/64).
+const bananaFeatures = { green: 12, yellow: 28, brown: 29, white: 2, dark: 12,
+  coverage: 69, elongation: 1, spotAreas: 63, aspect: 1.33 };
+const bananaPlant = [{ label: "Healthy Blueberry Plant", score: 0.228 },
+  { label: "Bell Pepper with Bacterial Spot", score: 0.097 },
+  { label: "Apple Scab", score: 0.087 },
+  { label: "Tomato with Target Spot", score: 0.065 }];
+const bananaRice = [{ label: "Wheat___Healthy", score: 0.932 },
+  { label: "Invalid", score: 0.025 }, { label: "Rice___Brown_Spot", score: 0.014 }];
+check("trained layer picks banana with no banana model",
+  trainedCropGuess(bananaFeatures, bananaPlant, bananaRice).crop === "banana");
+const bananaDetect = combineDetection(bananaFeatures, bananaPlant, bananaRice);
+check("banana disease from leaf colours",
+  bananaDetect.crop === "banana" && bananaDetect.diseaseId === "leaf-spot");
 
 // Result gives solution + improvement plan, Tamil and English.
 const result = checkLeaf(combined.crop, combined.symptoms, diseased,

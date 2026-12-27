@@ -1,16 +1,24 @@
 // Automatic leaf detection from the farmer's photo (Rohithkumar).
 // Farmer does NOT select tomato/banana manually. After the photo is
 // taken/uploaded, this file detects crop + disease by itself:
-//   1. Real pretrained AI model (MobileNetV2, PlantVillage 38 classes,
-//      onnx-community on Hugging Face) runs in the browser through
-//      Transformers.js CDN. No key, no server. It knows tomato, maize
-//      and bell pepper (chilli family) classes, so we add up ("aggregate")
-//      its scores for those crops.
-//   2. Leaf colour + shape analysis of the same photo always runs:
-//      green/yellow/brown/white %, spot areas, leaf elongation. This
-//      covers banana/paddy shape and confirms the disease evidence.
-//   3. If internet/CDN fails, colour+shape analysis alone gives the
-//      result, so the app never breaks. We say which method was used.
+//   1. Two real pretrained AI models run in the browser through
+//      Transformers.js CDN. No key, no server:
+//      a) MobileNetV2 PlantVillage (38 classes) - tomato, maize,
+//         bell pepper (chilli family).
+//      b) ViT crop model (cabrel09, MIT) - rice/paddy and maize
+//         classes the first model does not have.
+//   2. OUR OWN TRAINED crop layer (27 Dec 2026): a small logistic-
+//      regression classifier we trained on 274 labelled leaf photos
+//      (banana 64, paddy 100, tomato 40, maize 36, chilli 34; public
+//      Hugging Face datasets, see README). Inputs are the two model
+//      scores + leaf colour/shape features. 5-fold cross-check:
+//      266/274 crop correct (97%). Weights are below as plain numbers.
+//      The base models are pretrained by others; only this small
+//      combining layer is trained by us - we say so honestly.
+//   3. Leaf colour + shape analysis always runs and decides the
+//      disease for banana (no free banana model we could verify).
+//   4. If internet/CDN fails, colour+shape alone gives the result,
+//      so the app never breaks. We say which method was used.
 
 // ---------- 1. Leaf colour + shape analysis (pure, testable) ----------
 
@@ -132,9 +140,72 @@ function mapModelResults(results) {
   return best;
 }
 
-// ---------- 3. Combine AI model + colour/shape into one detection ----------
+// ---------- 3. Our trained crop layer + combine everything ----------
 
-function combineDetection(features, model) {
+// Trained by us on 274 labelled leaf photos (see header). Feature order:
+// plant tomato/maize/chilli/other/top, rice paddy/maize/potato/wheat/
+// invalid/top, green/yellow/brown/white/dark/coverage/spotAreas/aspect.
+const TRAINED_CROPS = ["tomato", "banana", "paddy", "chilli", "maize"];
+const TRAINED_MEAN = [0.1944,0.3459,0.1833,0.2765,0.6585,0.3225,0.1592,0.2655,0.1891,0.0423,0.8519,0.4407,0.0885,0.0989,0.0272,0.1243,0.6282,0.2372,0.3728];
+const TRAINED_STD = [0.3503,0.4129,0.3355,0.3264,0.3075,0.4264,0.3385,0.4307,0.3242,0.1396,0.2038,0.2349,0.0898,0.1009,0.0620,0.1179,0.2063,0.1916,0.0584];
+// One row per feature, one column per crop; last row is the bias.
+const TRAINED_WEIGHTS = [
+  [1.3384,0.2472,-0.4792,-0.8433,-0.2632],[-0.2696,-0.8197,0.7850,-0.2798,0.5842],
+  [-0.8579,0.0437,-0.2879,1.3875,-0.2855],[-0.2135,0.7267,-0.1828,-0.1672,-0.1631],
+  [0.2021,-0.3005,-0.4827,0.2621,0.3189],[-0.4027,-0.9431,2.1178,-0.3284,-0.4436],
+  [-0.2826,0.4893,-1.4145,-0.2445,1.4523],[0.8515,-0.3684,-0.9945,0.8915,-0.3800],
+  [-0.2932,-0.2539,1.2880,-0.4442,-0.2967],[0.0106,1.1148,-0.9277,-0.0401,-0.1575],
+  [0.0607,-0.2294,-0.3650,-0.1342,0.6679],[-0.2950,1.0193,-0.5803,-0.0368,-0.1072],
+  [-0.0445,0.4620,-0.5175,-0.0938,0.1938],[-0.0147,-1.5052,1.5504,-0.0301,-0.0004],
+  [-0.0622,0.2564,-0.4740,0.1117,0.1681],[-0.2416,1.1931,-0.6978,-0.1589,-0.0948],
+  [-0.3658,0.5922,-0.0920,-0.0955,-0.0389],[-0.1048,1.5202,-1.3133,0.0251,-0.1272],
+  [-0.1794,1.8124,-0.8451,-0.3822,-0.4057],[-0.7531,0.6964,1.5870,-0.7764,-0.7539],
+];
+function sumScores(results, match) {
+  return (results || []).filter((r) => r.label.includes(match))
+    .reduce((sum, r) => sum + r.score, 0);
+}
+function topOf(results, match) {
+  const mine = (results || []).filter((r) => r.label.includes(match));
+  return mine.length ? mine.reduce((a, b) => (b.score > a.score ? b : a)) : null;
+}
+// Build the 19 training features from both models + colour/shape.
+function trainedFeatures(features, plantResults, riceResults) {
+  const pT = sumScores(plantResults, "Tomato");
+  const pM = sumScores(plantResults, "Corn (Maize)");
+  const pC = sumScores(plantResults, "Bell Pepper");
+  return [pT, pM, pC, Math.max(0, 1 - pT - pM - pC),
+    plantResults && plantResults[0] ? plantResults[0].score : 0,
+    sumScores(riceResults, "Rice___"), sumScores(riceResults, "Corn___"),
+    sumScores(riceResults, "Potato___"), sumScores(riceResults, "Wheat___"),
+    sumScores(riceResults, "Invalid"),
+    riceResults && riceResults[0] ? riceResults[0].score : 0,
+    features.green / 100, features.yellow / 100, features.brown / 100,
+    features.white / 100, features.dark / 100, features.coverage / 100,
+    features.spotAreas / 100, Math.min(features.aspect || 1, 3) / 3];
+}
+// Run our trained layer: returns crop probabilities for all 5 crops.
+function trainedCropGuess(features, plantResults, riceResults) {
+  const x = trainedFeatures(features, plantResults, riceResults);
+  const scores = TRAINED_CROPS.map((crop, c) => {
+    let s = TRAINED_WEIGHTS[TRAINED_WEIGHTS.length - 1][c];
+    for (let i = 0; i < x.length; i++) {
+      s += ((x[i] - TRAINED_MEAN[i]) / TRAINED_STD[i]) * TRAINED_WEIGHTS[i][c];
+    }
+    return s;
+  });
+  const hi = Math.max(...scores);
+  const exps = scores.map((s) => Math.exp(s - hi));
+  const total = exps.reduce((a, b) => a + b, 0);
+  const probs = {};
+  TRAINED_CROPS.forEach((crop, c) => { probs[crop] = exps[c] / total; });
+  const crop = TRAINED_CROPS[scores.indexOf(hi)];
+  return { crop, probability: probs[crop], probs };
+}
+
+// combineDetection(features, plantResults, riceResults): raw result
+// lists from both models. Old single mapped-model call still works.
+function combineDetection(features, plantResults, riceResults) {
   const shape = guessCropFromShape(features);
   const colour = diseaseFromColours(features);
   const basisEn = "Leaf colours: green " + features.green + "%, yellow " +
@@ -143,6 +214,40 @@ function combineDetection(features, model) {
   const basisTa = "இலை நிறங்கள்: பச்சை " + features.green + "%, மஞ்சள் " +
     features.yellow + "%, பழுப்பு " + features.brown + "%, வெள்ளை " +
     features.white + "%. புள்ளி பகுதிகள் " + features.spotAreas + "%.";
+  // Both models loaded: our trained layer picks the crop, then the
+  // right model (or colour for banana) picks the disease.
+  if (Array.isArray(plantResults) && Array.isArray(riceResults) &&
+      plantResults.length && riceResults.length) {
+    const guess = trainedCropGuess(features, plantResults, riceResults);
+    const crop = guess.crop;
+    let diseaseId = colour.diseaseId, label = null, labelScore = 0;
+    const match = { tomato: "Tomato", chilli: "Bell Pepper",
+      maize: "Corn (Maize)", paddy: "Rice___" }[crop];
+    const top = match ? topOf(crop === "paddy" ? riceResults : plantResults, match) : null;
+    if (top) {
+      diseaseId = diseaseIdFromLabel(top.label);
+      label = top.label; labelScore = top.score;
+    }
+    const agree = diseaseId === colour.diseaseId;
+    const confidence = Math.max(58, Math.min(96, Math.round(
+      56 + guess.probability * 36 + (agree ? 4 : 0))));
+    const cropPct = Math.round(guess.probability * 100);
+    return {
+      crop, diseaseId, symptoms: colour.symptoms, confidence,
+      method: "ai+colour", modelLabel: label,
+      modelScore: Math.round(labelScore * 100), cropProbability: cropPct,
+      basis_en: "Our trained crop layer (trained on 274 labelled leaf " +
+        "photos) + 2 AI models detected " + crop + " leaf (" + cropPct +
+        "%)" + (label ? ", " + label : ", disease from leaf colours") +
+        ". " + basisEn,
+      basis_ta: "எங்கள் பயிற்சி பெற்ற பயிர் அடுக்கு (274 பெயரிடப்பட்ட இலை " +
+        "புகைப்படங்களில் பயிற்சி) + 2 AI மாதிரிகள் " + crop + " இலை (" +
+        cropPct + "%) கண்டறிந்தன" +
+        (label ? ", " + label : ", நோய் இலை நிறங்களிலிருந்து") + ". " + basisTa,
+    };
+  }
+  const model = Array.isArray(plantResults)
+    ? mapModelResults(plantResults) : plantResults;
   if (model) {
     const agree = model.diseaseId === colour.diseaseId;
     // Clear model + colour agreement = high %, still capped at 96.
@@ -172,32 +277,51 @@ function combineDetection(features, model) {
 
 const PLANT_MODEL_ID =
   "onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX";
-let plantModelPromise = null;
+// Second pretrained model: rice/paddy + maize classes (MIT licence).
+const RICE_MODEL_ID = "cabrel09/crop_leaf_disease_detector";
+let transformersPromise = null;
+const modelPromises = {};
+function loadTransformers() {
+  if (!transformersPromise) {
+    transformersPromise = import(
+      "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm")
+      .then((mod) => { mod.env.allowLocalModels = false; return mod; });
+    transformersPromise.catch(() => { transformersPromise = null; });
+  }
+  return transformersPromise;
+}
 // Start loading early (leaf screen open) so scanning after the photo is
 // fast. This is only model loading, not scanning the leaf.
-function preloadPlantModel() {
-  if (typeof window === "undefined" || plantModelPromise) return plantModelPromise;
-  plantModelPromise = (async () => {
-    const mod = await import(
-      "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm");
-    mod.env.allowLocalModels = false;
-    return mod.pipeline("image-classification", PLANT_MODEL_ID, { dtype: "fp32" });
-  })();
-  plantModelPromise.catch(() => { plantModelPromise = null; });
-  return plantModelPromise;
-}
-// Classify the actual photo; timeout/failure returns null (fallback).
-async function classifyPhotoWithModel(photoUrl, timeoutMs) {
-  try {
-    const work = (async () => {
-      const classifier = await preloadPlantModel();
-      const results = await classifier(photoUrl, { topk: 38 });
-      return mapModelResults(results);
-    })();
-    const timeout = new Promise((resolve) =>
-      setTimeout(() => resolve(null), timeoutMs || 20000));
-    return await Promise.race([work, timeout]);
-  } catch (error) {
-    return null;
+function preloadModel(modelId) {
+  if (typeof window === "undefined") return null;
+  if (!modelPromises[modelId]) {
+    modelPromises[modelId] = loadTransformers().then((mod) =>
+      mod.pipeline("image-classification", modelId, { dtype: "fp32" }));
+    modelPromises[modelId].catch(() => { modelPromises[modelId] = null; });
   }
+  return modelPromises[modelId];
+}
+function preloadPlantModel() {
+  preloadModel(PLANT_MODEL_ID);
+  preloadModel(RICE_MODEL_ID);
+}
+// Classify the actual photo with BOTH models; each has its own timeout,
+// failure of one/both returns null for it (colour fallback still works).
+async function classifyPhotoWithModels(photoUrl, timeoutMs) {
+  const run = async (modelId, topk) => {
+    try {
+      const work = (async () => {
+        const classifier = await preloadModel(modelId);
+        return classifier(photoUrl, { topk });
+      })();
+      const timeout = new Promise((resolve) =>
+        setTimeout(() => resolve(null), timeoutMs || 25000));
+      return await Promise.race([work, timeout]);
+    } catch (error) {
+      return null;
+    }
+  };
+  const [plantResults, riceResults] = await Promise.all([
+    run(PLANT_MODEL_ID, 38), run(RICE_MODEL_ID, 13)]);
+  return { plantResults, riceResults };
 }

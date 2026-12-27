@@ -16,12 +16,13 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    or Upload from Gallery; only then scanning starts on the actual photo
    (scan line, grid, progress %). Crop and disease are auto-detected from
    the photo — farmer does not select tomato/banana manually (manual chips
-   are optional correction only). Detection uses a real pretrained
-   MobileNetV2 PlantVillage AI model in the browser (Transformers.js,
-   Hugging Face `onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX`,
-   no key) plus leaf colour/shape analysis; if the model cannot load
-   (offline), colour/shape analysis alone gives the result and the app
-   says so. Crops: tomato, banana, paddy, chilli, maize.
+   are optional correction only). Detection uses two real pretrained
+   AI models in the browser (Transformers.js, no key: MobileNetV2
+   PlantVillage for tomato/maize/chilli and a ViT crop model for
+   paddy/maize) plus our own trained crop layer (trained on 274
+   labelled leaf photos) and leaf colour/shape analysis; if the models
+   cannot load (offline), colour/shape analysis alone gives the result
+   and the app says so. Crops: tomato, banana, paddy, chilli, maize.
 5. **Result** — auto-detected crop and disease in Tamil plus English,
    confidence with detection basis, solution (what to do now), a
    step-by-step improvement plan (today / next 2-3 days / check again
@@ -83,16 +84,26 @@ crop-check/
 - Nivitha K — co-presenter, screenshots and user notes
 
 ## Honest demo limits
-This is a hackathon prototype. Satellite zones are sample data, and leaf
-checking uses a pretrained PlantVillage AI model (not trained by us) plus
-leaf colour/shape analysis, and is not a live satellite health service.
-The AI model knows tomato, maize and bell pepper (chilli) classes; banana
-and paddy are guessed from leaf shape and colour, so the farmer can
-correct the crop on the result screen if it is wrong. Every result
-tells the farmer to confirm with the agriculture officer before strong
-medicine.
+This is a hackathon prototype. Satellite zones are sample data, and it is
+not a live satellite health service. Leaf checking uses two pretrained
+AI models in the browser (not trained by us): MobileNetV2 PlantVillage
+(tomato, maize, bell pepper/chilli) and a ViT crop model
+(cabrel09/crop_leaf_disease_detector, MIT; rice/paddy and maize).
+On top of them, **we trained our own small crop layer** (logistic
+regression in `frontend/src/components/auto-detect.js`) on 274 labelled
+leaf photos from public Hugging Face datasets (banana 64, paddy 100,
+tomato 40, maize 36, chilli 34). In 5-fold cross-check it picked the
+correct crop in 266/274 photos (97%: banana 61/64, paddy 95/100,
+tomato 40/40, maize 36/36, chilli 34/34), and the disease category in
+230/274. Dataset photos are cleaner than real field photos, so field
+accuracy will be lower; the farmer can correct the crop on the result
+screen if it is wrong. Banana disease still comes from leaf colour
+analysis (no free banana model we could verify in the browser).
+First scan downloads both models (~31 MB, cached after); offline,
+colour/shape analysis alone gives the result. Every result tells the
+farmer to confirm with the agriculture officer before strong medicine.
 
 ## Future scope
-Real satellite health API for the farmer's location, our own trained leaf
-image model covering banana and paddy also, Tamil voice advice, and an
-agriculture officer dashboard.
+Real satellite health API for the farmer's location, training a full
+leaf image model on our own field photos (banana and paddy diseases
+included), Tamil voice advice, and an agriculture officer dashboard.

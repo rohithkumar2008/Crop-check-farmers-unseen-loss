@@ -101,8 +101,9 @@ async function scanPhoto(photoUrl) {
   const started = Date.now();
   const features = await leafFeaturesFromPhoto(photoUrl);
   state.colours = features;
-  const model = await classifyPhotoWithModel(photoUrl, 20000);
-  const detection = combineDetection(features, model);
+  const models = await classifyPhotoWithModels(photoUrl, 25000);
+  const detection = combineDetection(features,
+    models.plantResults, models.riceResults);
   // Keep the scan visible at least ~1.8 seconds so farmer sees it work.
   const wait = Math.max(0, 1800 - (Date.now() - started));
   await new Promise((resolve) => setTimeout(resolve, wait));
@@ -144,7 +145,13 @@ function leafFeaturesFromPhoto(photoUrl) {
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, size, size);
       const px = ctx.getImageData(0, 0, size, size).data;
-      resolve(analyseLeafPixels(px, size, size));
+      const features = analyseLeafPixels(px, size, size);
+      // Real photo shape (long banana/paddy leaf vs broad leaf) for
+      // our trained crop layer; canvas above is square for colours.
+      features.aspect = Math.round(
+        (Math.max(img.width, img.height) /
+         Math.max(1, Math.min(img.width, img.height))) * 100) / 100;
+      resolve(features);
     };
     img.onerror = () => resolve({ green: 40, yellow: 10, brown: 20, white: 2,
       dark: 5, coverage: 70, elongation: 1.3, spotAreas: 15 });
