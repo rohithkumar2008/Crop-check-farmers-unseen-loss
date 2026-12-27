@@ -12,6 +12,13 @@ function pageLocation() {
         <button class="${LANG === "en" ? "on" : ""}" onclick="setLang('en')">English</button>
         <button class="${LANG === "ta" ? "on" : ""}" onclick="setLang('ta')">தமிழ்</button>
       </div>
+      <div class="set-row" style="margin-top:14px">${icon("gear", 24)}
+        <div class="menu-text"><b>${t("theme")}</b><small>${t("themeSub")}</small></div>
+      </div>
+      <div class="lang-switch">
+        <button class="${THEME === "light" ? "on" : ""}" onclick="setTheme('light')">${t("lightMode")}</button>
+        <button class="${THEME === "dark" ? "on" : ""}" onclick="setTheme('dark')">${t("darkMode")}</button>
+      </div>
     </div>
     <img class="hero-img" src="${IMG.farm}" alt="Farm">
     <div class="card">

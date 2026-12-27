@@ -90,6 +90,9 @@ const TEXT = {
     checkManually: "Check Manually",
     manualCheck: "Manual check",
     manualCheckSub: "You selected the crop and symptoms yourself. This is not auto detection.",
+    theme: "Theme", themeSub: "Choose light or dark mode", lightMode: "Light", darkMode: "Dark",
+    satelliteReal: "Real satellite image", satelliteNote: "Latest available satellite image (not live). NDVI zones are sample guidance.",
+    satelliteFallback: "Sample image (no internet for real satellite image)",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -180,10 +183,21 @@ const TEXT = {
     checkManually: "கைமுறையாக சோதிக்கவும்",
     manualCheck: "கைமுறை சோதனை",
     manualCheckSub: "பயிர் மற்றும் அறிகுறிகளை நீங்களே தேர்ந்தெடுத்தீர்கள். இது தானியங்கி கண்டறிதல் அல்ல.",
+    theme: "தோற்றம்", themeSub: "வெளிச்சம் அல்லது இருட்டு முறையை தேர்வு செய்யவும்", lightMode: "வெளிச்சம்", darkMode: "இருட்டு",
+    satelliteReal: "உண்மையான செயற்கைக்கோள் படம்", satelliteNote: "சமீபத்திய செயற்கைக்கோள் படம் (நேரடி அல்ல). NDVI பகுதிகள் மாதிரி வழிகாட்டி.",
+    satelliteFallback: "மாதிரி படம் (உண்மையான படத்திற்கு இணையம் இல்லை)",
   },
 };
 
 let LANG = localStorage.getItem("cropCheckLang") || "en"; // default: fully English
+let THEME = localStorage.getItem("cropCheckTheme") || "light"; // default: light like design
+document.documentElement.dataset.theme = THEME;
+function setTheme(theme) {
+  THEME = theme;
+  localStorage.setItem("cropCheckTheme", theme);
+  document.documentElement.dataset.theme = theme;
+  go(state.page || "home");
+}
 document.documentElement.lang = LANG === "ta" ? "ta" : "en"; // alignment rules from first load
 function t(key) { return (TEXT[LANG] && TEXT[LANG][key]) || TEXT.en[key] || key; }
 function setLang(lang) {

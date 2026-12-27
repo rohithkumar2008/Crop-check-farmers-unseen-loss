@@ -365,3 +365,57 @@ html[lang="ta"] .correct-card summary { line-height: 1.65; }
 html[lang="ta"] .cam-guide { font-size: 12px; line-height: 1.6; max-width: 66%; }
 html[lang="ta"] .camera-error { line-height: 1.75; }
 .scan-wrap [hidden] { display: none !important; }
+
+/* Real satellite tiles (Esri World Imagery) + NDVI zone overlay */
+.sat-tiles { display: grid; grid-template-columns: repeat(3, 1fr);
+  width: 100%; height: 300px; overflow: hidden; background: #20301f; }
+.sat-tile { width: 100%; height: 100px; object-fit: cover; display: block; }
+.ndvi-zones { position: absolute; inset: 0; pointer-events: none; }
+.zone-patch { position: absolute; border-radius: 46% 54% 58% 42%;
+  mix-blend-mode: screen; }
+.healthy-patch { left: 6%; top: 34%; width: 52%; height: 52%;
+  background: rgba(34,197,94,.34); }
+.dry-patch { right: 4%; top: 8%; width: 42%; height: 40%;
+  background: rgba(250,204,21,.30); }
+.diseased-patch { right: 14%; bottom: 16%; width: 30%; height: 30%;
+  background: rgba(239,68,68,.34); }
+.sat-attrib { position: absolute; right: 8px; top: 54px; color: #fff;
+  font-size: 9.5px; text-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.sat-note { margin-top: 8px; font-size: 12.5px; }
+
+/* Dark mode theme (Settings > Theme, saved on phone) */
+html[data-theme="dark"] body { background: #0b1510; color: #e8f2e9; }
+html[data-theme="dark"] .phone { background: linear-gradient(180deg, #102018 0, #0d1a12 240px);
+  box-shadow: 0 0 30px rgba(0,0,0,.5); }
+html[data-theme="dark"] .card, html[data-theme="dark"] .menu-card,
+html[data-theme="dark"] .farm-card, html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .insight-card, html[data-theme="dark"] .weather-card,
+html[data-theme="dark"] .result-card, html[data-theme="dark"] .advice-card,
+html[data-theme="dark"] .history-card, html[data-theme="dark"] .tip-card {
+  background: #16261b; border-color: #274434; color: #e8f2e9; }
+html[data-theme="dark"] .menu-text b, html[data-theme="dark"] .home-title,
+html[data-theme="dark"] .page-title, html[data-theme="dark"] .screen-head h1,
+html[data-theme="dark"] .stat-big, html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .result-title, html[data-theme="dark"] h1,
+html[data-theme="dark"] h2, html[data-theme="dark"] h3 { color: #f2f8f2; }
+html[data-theme="dark"] .muted, html[data-theme="dark"] .menu-text small,
+html[data-theme="dark"] .farm-text small, html[data-theme="dark"] .stat-lab,
+html[data-theme="dark"] .tagline, html[data-theme="dark"] .loc-line,
+html[data-theme="dark"] .colour-box { color: #a9c2ad; }
+html[data-theme="dark"] .brand-left, html[data-theme="dark"] .hero-name { color: #7ee2a0; }
+html[data-theme="dark"] .pill, html[data-theme="dark"] .btn-white,
+html[data-theme="dark"] .scan-chip.right { background: #16261b; color: #e8f2e9;
+  border-color: #274434; }
+html[data-theme="dark"] .bottom-nav { background: rgba(16,32,24,.97);
+  border-top-color: #274434; }
+html[data-theme="dark"] .bottom-nav button { color: #a9c2ad; }
+html[data-theme="dark"] .bottom-nav button.active { background: #1d3a28; color: #7ee2a0; }
+html[data-theme="dark"] .bottom-nav .scan-btn { color: #fff; }
+html[data-theme="dark"] .ring b { background: #16261b; color: #7ee2a0; }
+html[data-theme="dark"] input, html[data-theme="dark"] select {
+  background: #0f1f15; color: #e8f2e9; border-color: #274434; }
+html[data-theme="dark"] .lang-switch { background: #0f1f15; }
+html[data-theme="dark"] .lang-switch button { color: #a9c2ad; }
+html[data-theme="dark"] .icon-btn { color: #e8f2e9; }
+html[data-theme="dark"] .map-legend { background: rgba(16,32,24,.96); }
+html[data-theme="dark"] .map-legend button { color: #e8f2e9; }

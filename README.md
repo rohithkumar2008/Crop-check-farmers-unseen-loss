@@ -89,9 +89,17 @@ crop-check/
 - Nivitha K — co-presenter, screenshots and user notes
 
 ## Honest demo limits
-This is a hackathon prototype. Most satellite zones are sample data (field-4 uses Nittin's real
-Sentinel-2 grid data, see below), and it is not a live satellite
-health service. Leaf checking uses two pretrained
+This is a hackathon prototype. The satellite screen shows a real
+satellite image of the entered/GPS location from Esri World Imagery
+tiles (free, attribution shown in app; latest available image, not
+live real-time video), with sample NDVI zone guidance overlaid;
+offline it falls back to a labelled sample image. Most satellite
+zones are sample data (field-4 uses Nittin's real Sentinel-2 grid
+data, see below), and it is not a live satellite health service.
+Weather uses the free Open-Meteo API (temperature, humidity, rain
+chance) in the frontend weather card and backend spray-timing
+advice. Settings has English/Tamil language and Light/Dark theme,
+both saved on the phone. Leaf checking uses two pretrained
 AI models in the browser (not trained by us): MobileNetV2 PlantVillage
 (tomato, maize, bell pepper/chilli) and a ViT crop model
 (cabrel09/crop_leaf_disease_detector, MIT; rice/paddy and maize).

@@ -231,6 +231,8 @@ const SAMPLE_DATA = {
    "stress_level": "medium",
    "stress_patch": "North-east corner",
    "village": "Bodinayakanur",
+   "latitude": 9.99,
+   "longitude": 77.34,
    "zones": {
     "diseased": 17,
     "dry": 18,
@@ -250,6 +252,8 @@ const SAMPLE_DATA = {
    "stress_level": "low",
    "stress_patch": "None",
    "village": "Theni",
+   "latitude": 10.01,
+   "longitude": 77.48,
    "zones": {
     "diseased": 4,
     "dry": 8,
@@ -269,6 +273,8 @@ const SAMPLE_DATA = {
    "stress_level": "high",
    "stress_patch": "South side near water channel",
    "village": "Cumbum",
+   "latitude": 9.73,
+   "longitude": 77.29,
    "zones": {
     "diseased": 32,
     "dry": 26,
@@ -289,6 +295,8 @@ const SAMPLE_DATA = {
    "stress_level": "medium",
    "stress_patch": "2 low-NDVI grid cells",
    "village": "Thanjavur area",
+   "latitude": 10.633,
+   "longitude": 79.106,
    "zones": {
     "diseased": 2,
     "dry": 22,

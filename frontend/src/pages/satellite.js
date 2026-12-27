@@ -1,4 +1,39 @@
 // Screen 01 in the design photo: Satellite Field Health Map.
+// Real satellite image: Esri World Imagery tiles (free, no key) for
+// the entered/GPS location. Latest available image, NOT live video.
+// NDVI zones are sample guidance overlay. Offline: generated image.
+function satelliteTileXY(latitude, longitude, zoom) {
+  const n = Math.pow(2, zoom);
+  const x = Math.floor((longitude + 180) / 360 * n);
+  const latRad = latitude * Math.PI / 180;
+  const y = Math.floor((1 - Math.log(Math.tan(latRad) +
+    1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+  return { x, y };
+}
+function satelliteTileUrl(latitude, longitude, zoom, dx, dy) {
+  const c = satelliteTileXY(latitude, longitude, zoom);
+  return "https://server.arcgisonline.com/ArcGIS/rest/services/" +
+    "World_Imagery/MapServer/tile/" + zoom + "/" + (c.y + dy) + "/" + (c.x + dx);
+}
+function satelliteTilesHtml(latitude, longitude) {
+  let tiles = "";
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      tiles += `<img class="sat-tile" alt="" loading="lazy"
+        src="${satelliteTileUrl(latitude, longitude, 15, dx, dy)}"
+        onerror="satelliteFallback()">`;
+    }
+  }
+  return tiles;
+}
+function satelliteFallback() {
+  const box = document.getElementById("satTiles");
+  const note = document.getElementById("satNote");
+  if (box) box.style.display = "none";
+  const img = document.getElementById("satFallbackImg");
+  if (img) img.style.display = "block";
+  if (note) note.textContent = t("satelliteFallback");
+}
 function pageSatellite() {
   const f = getField(state.field.id) || state.field; // backend data
   const healthyAc = (f.area_acres * (f.zones.healthy + f.zones.safe) / 100).toFixed(1);
@@ -16,7 +51,15 @@ function pageSatellite() {
       <span class="chev">⌄</span>
     </button>
     <div class="map-wrap">
-      <img src="${IMG.satellite}" alt="Satellite NDVI field map">
+      <img id="satFallbackImg" src="${IMG.satellite}" alt="Satellite NDVI field map" style="display:none">
+      <div class="sat-tiles" id="satTiles">${satelliteTilesHtml(
+        (state.coords && state.coords.latitude) || f.latitude || 9.99,
+        (state.coords && state.coords.longitude) || f.longitude || 77.34)}</div>
+      <div class="ndvi-zones" aria-hidden="true">
+        <span class="zone-patch healthy-patch"></span>
+        <span class="zone-patch dry-patch"></span>
+        <span class="zone-patch diseased-patch"></span>
+      </div>
       <span class="compass">N ${icon("pin", 15)}</span>
       <span class="layers-btn">${icon("layers", 19)}</span>
       <button class="map-pin" style="left:52%;top:26%" onclick="tapZone('diseased')" aria-label="Needs attention">📍</button>
@@ -27,7 +70,9 @@ function pageSatellite() {
         <button onclick="tapZone('diseased')"><i style="background:#e53935"></i>${t("needsAttention")}</button>
       </div>
       <span class="ndvi-chip">⌗ ${t("ndviMap")}</span>
+      <span class="sat-attrib">Esri, Maxar, Earthstar Geographics</span>
     </div>
+    <p class="muted sat-note" id="satNote">${t("satelliteReal")} • ${t("satelliteNote")}</p>
     <div class="stat-row">
       <div class="stat-card">
         <div class="ring" style="background:conic-gradient(#1e9e4a ${f.health_score}%, #e3efe0 0)">

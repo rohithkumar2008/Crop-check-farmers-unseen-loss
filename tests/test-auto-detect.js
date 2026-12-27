@@ -432,4 +432,29 @@ const striped = analyseLeafPixels(makePixels(
 check("texture features present (transitions + green blob)",
   striped.transRow !== undefined && striped.greenBlob !== undefined);
 
+
+// Real satellite tiles + dark theme + weather API still present.
+vm.runInContext(fs.readFileSync(
+  path.join(root, "frontend/src/pages/satellite.js"), "utf8"), sandbox);
+const tile = sandbox.satelliteTileXY(9.99, 77.34, 15);
+check("satellite tile maths for Bodinayakanur",
+  tile.x > 23000 && tile.x < 24000 && tile.y > 15000 && tile.y < 16000);
+check("Esri World Imagery tile URL format",
+  sandbox.satelliteTileUrl(9.99, 77.34, 15, 0, 0).includes(
+    "server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/15/"));
+check("satellite tiles html has 9 tiles + fallback handler",
+  (sandbox.satelliteTilesHtml(9.99, 77.34).match(/sat-tile/g) || []).length === 9 &&
+  sandbox.satelliteTilesHtml(9.99, 77.34).includes("satelliteFallback"));
+const i18nSrc = fs.readFileSync(
+  path.join(root, "frontend/src/components/i18n.js"), "utf8");
+check("dark theme saved in localStorage, default light",
+  i18nSrc.includes('cropCheckTheme') && i18nSrc.includes('"light"') &&
+  i18nSrc.includes("dataset.theme"));
+const weatherSrc = fs.readFileSync(
+  path.join(root, "frontend/src/components/weather.js"), "utf8");
+check("weather API Open-Meteo frontend + spray timing present",
+  weatherSrc.includes("api.open-meteo.com") &&
+  weatherSrc.includes("loadWeatherCard") &&
+  weatherSrc.includes("loadWeatherAdvice"));
+
 console.log("\nAll " + passed + " auto-detect tests passed.");
