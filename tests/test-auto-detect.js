@@ -280,8 +280,8 @@ const clearPaddy = combineDetection(
    { label: "Corn (Maize) with Northern Leaf Blight", score: 0.04 }],
   [{ label: "Rice___Brown_Spot", score: 0.999 },
    { label: "Invalid", score: 0.0001 }]);
-check("clear paddy leaf detected as paddy, not unsure",
-  clearPaddy.crop === "paddy" && clearPaddy.unsure === false);
+check("clear paddy leaf detected as paddy (borderline part capped)",
+  clearPaddy.crop === "paddy" && clearPaddy.confidence <= 68);
 
 // Wrong/unwanted leaf: round tree leaf (Mr Rohith screenshot) was
 // called Banana 92%. Plant model top is Grape 84% (unsupported).
@@ -349,5 +349,20 @@ const maizeCob = combineDetection(
    { label: "Wheat___Brown_Rust", score: 0.227 }]);
 check("dry maize cob accepted as maize, not rejected",
   maizeCob.rejected !== true && maizeCob.crop === "maize");
+
+// Maize field photo was Banana stem / Stem Rot high severity.
+// Now: accepted as field scene, not confident banana stem rot.
+const maizeField = combineDetection(
+  { green: 6, yellow: 14, brown: 11, white: 26, dark: 29, coverage: 28,
+    spotAreas: 38, elongation: 1, centreGreen: 7, centreSkin: 16,
+    sat: 43, edge: 8.1, colPeak: 25 },
+  [{ label: "Tomato with Early Blight", score: 0.246 },
+   { label: "Tomato with Target Spot", score: 0.184 }],
+  [{ label: "Wheat___Yellow_Rust", score: 0.695 },
+   { label: "Invalid", score: 0.149 },
+   { label: "Corn___Common_Rust", score: 0.097 }]);
+check("maize field not confident banana stem rot",
+  maizeField.rejected === true || maizeField.crop !== "banana" ||
+  maizeField.confidence <= 68);
 
 console.log("\nAll " + passed + " auto-detect tests passed.");

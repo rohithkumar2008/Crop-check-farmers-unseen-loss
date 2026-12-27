@@ -408,6 +408,11 @@ function leafPresenceGate(features, plantResults, riceResults) {
   // dominates the photo (face-only photos have almost no green).
   if ((f.green || 0) >= 15 && coverage >= 40) score += 3;
   if (plantTop >= 0.9 && invalid < 0.5) score += 2;     // model very sure
+  // Crop field scene (maize/paddy field, low green coverage, high
+  // texture): rice model Wheat score is strong, centre is not skin.
+  const wheat = sumScores(riceResults, "Wheat");
+  if (wheat >= 0.6 && coverage >= 25 && (f.edge || 0) >= 6 &&
+      centreSkin < 25) score += 2;
   // Rice model "Invalid" is a strong unwanted-photo signal, unless
   // the centre is clearly green (banana leaves also score Invalid).
   if (invalid >= 0.85) score -= centreGreen < 15 ? 4 : 3;
@@ -489,7 +494,8 @@ function combineDetection(features, plantResults, riceResults) {
       secondCrop = ranked[1][0];
       cropMargin = Math.round((ranked[0][1] - ranked[1][1]) * 100);
       const pair = [crop, secondCrop].sort().join() === "banana,paddy";
-      unsure = cropMargin < 25 || (pair && cropMargin < 40);
+      unsure = cropMargin < 25 || (pair && cropMargin < 40) ||
+        partGuess.probability < 0.6;
       if (unsure) confidence = Math.min(confidence, cropMargin < 10 ? 62 : 68);
     }
     return {
