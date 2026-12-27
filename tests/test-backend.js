@@ -11,6 +11,7 @@ vm.createContext(sandbox);
 for (const file of [
   "frontend/src/components/sample-data.js",
   "frontend/src/components/backend.js",
+  "frontend/src/components/weather.js",
 ]) {
   vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), sandbox);
 }
@@ -55,5 +56,15 @@ const data = JSON.parse(fs.readFileSync(
   path.join(root, "database/sample-data/sample_data.json"), "utf8"));
 check("every disease has Tamil + 7-day text", data.diseases.every((d) =>
   d.name_ta && d.advice_ta && d.after_7_days_ta && d.after_7_days_en));
+
+// Weather advice rules (temperature API, components/weather.js).
+check("rain expected = avoid spraying",
+  sandbox.weatherAdviceKey({ temp: 30, humidity: 70, rainChance: 80, rainNow: 0 }) === "weatherRain");
+check("high humidity = disease spreads fast",
+  sandbox.weatherAdviceKey({ temp: 30, humidity: 85, rainChance: 10, rainNow: 0 }) === "weatherHumid");
+check("very hot = water morning/evening",
+  sandbox.weatherAdviceKey({ temp: 38, humidity: 50, rainChance: 0, rainNow: 0 }) === "weatherHot");
+check("normal weather = fine",
+  sandbox.weatherAdviceKey({ temp: 31, humidity: 60, rainChance: 20, rainNow: 0 }) === "weatherGood");
 
 console.log("\n" + passed + " backend tests passed.");

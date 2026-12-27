@@ -28,7 +28,11 @@ The backend logic is inside the project structure, in
 `getField`), reading the field and leaf problem data from
 `database/sample-data/` (mirrored in
 `frontend/src/components/sample-data.js` so the static live link works
-without a server). There is no separate backend folder, because the
+without a server). Temperature and weather come from the free
+Open-Meteo API (`frontend/src/components/weather.js`, no key needed),
+using GPS location if available, else the sample field village;
+offline, sample weather is shown clearly. There is no separate
+backend folder, because the
 team structure does not have one — see
 `docs/project-documentation/STRUCTURE-NOTE.md`.
 

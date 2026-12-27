@@ -56,6 +56,13 @@ const TEXT = {
     tomato: "Tomato", banana: "Banana", paddy: "Paddy", chilli: "Chilli", maize: "Maize",
     sBrown: "Brown spots", sYellow: "Yellow leaves", sWilt: "Wilting", sHoles: "Holes",
     sWhite: "White powder", sDry: "Dry leaf", sGreen: "Green & healthy",
+    weatherTitle: "Today's Weather", temperature: "Temperature", humidity: "Humidity",
+    rainChance: "Rain chance", weatherLoading: "Checking temperature...",
+    weatherLive: "live weather", weatherSample: "sample weather, no internet",
+    weatherRain: "Rain expected. Avoid spraying today, wait for a dry time.",
+    weatherHumid: "High humidity. Disease can spread fast, check leaves today.",
+    weatherHot: "Very hot today. Give water in morning or evening.",
+    weatherGood: "Weather is fine for checking and spraying if needed.",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -112,6 +119,13 @@ const TEXT = {
     tomato: "தக்காளி", banana: "வாழை", paddy: "நெல்", chilli: "மிளகாய்", maize: "சோளம்",
     sBrown: "பழுப்பு புள்ளிகள்", sYellow: "மஞ்சள் இலைகள்", sWilt: "வாடல்", sHoles: "ஓட்டைகள்",
     sWhite: "வெள்ளை பொடி", sDry: "காய்ந்த இலை", sGreen: "பச்சை ஆரோக்கியம்",
+    weatherTitle: "இன்றைய வானிலை", temperature: "வெப்பநிலை", humidity: "ஈரப்பதம்",
+    rainChance: "மழை வாய்ப்பு", weatherLoading: "வெப்பநிலை சோதிக்கிறது...",
+    weatherLive: "நேரடி வானிலை", weatherSample: "மாதிரி வானிலை, இணையம் இல்லை",
+    weatherRain: "மழை எதிர்பார்க்கப்படுகிறது. இன்று மருந்து தெளிக்காதீர்கள், உலர்ந்த நேரம் வரை காத்திருக்கவும்.",
+    weatherHumid: "அதிக ஈரப்பதம். நோய் வேகமாக பரவலாம், இன்றே இலைகளை சோதிக்கவும்.",
+    weatherHot: "இன்று மிகவும் வெப்பம். காலை அல்லது மாலை நீர் பாய்ச்சவும்.",
+    weatherGood: "சோதிக்கவும் தேவைப்பட்டால் தெளிக்கவும் வானிலை சரியாக உள்ளது.",
   },
 };
 

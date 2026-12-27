@@ -25,3 +25,4 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] History: the check appears in reports; clear button removes reports.
 - [ ] Backend logic (`frontend/src/components/backend.js`): result comes from `checkLeaf`.
 - [ ] Settings: English default; switch to Tamil and back, alignment stays correct.
+- [ ] Weather card on Satellite and Result: temperature, humidity, rain chance show; offline shows sample weather.
