@@ -73,6 +73,12 @@ const TEXT = {
     planTitleStem: "Improvement plan for this stem",
     removeStem: "Remove affected stems", removeStemSub: "Remove and destroy badly affected stems/plants.",
     stemMethod: "Trained leaf-vs-stem layer + stem colour analysis",
+    startingCamera: "Starting camera...", cameraLive: "Camera is on",
+    keepLeafInBox: "Keep one leaf or stem inside the box",
+    tapShutter: "Tap the round button",
+    closeCamera: "Close camera", useCameraApp: "Use phone camera app",
+    cameraDenied: "Camera permission denied. Allow camera for this site in browser settings, or use Upload from Gallery.",
+    cameraNotAvailable: "Live camera is not available on this phone/browser. Use the phone camera app or Upload from Gallery.",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -146,6 +152,12 @@ const TEXT = {
     planTitleStem: "இந்த தண்டுக்கான முன்னேற்ற திட்டம்",
     removeStem: "பாதிக்கப்பட்ட தண்டுகளை அகற்றவும்", removeStemSub: "மிகவும் பாதிக்கப்பட்ட தண்டு/செடிகளை அகற்றி அழிக்கவும்.",
     stemMethod: "பயிற்சி பெற்ற இலை-தண்டு அடுக்கு + தண்டு நிற பகுப்பாய்வு",
+    startingCamera: "கேமரா தொடங்குகிறது...", cameraLive: "கேமரா இயங்குகிறது",
+    keepLeafInBox: "ஒரு இலை அல்லது தண்டை பெட்டிக்குள் வைக்கவும்",
+    tapShutter: "வட்ட பொத்தானை தட்டவும்",
+    closeCamera: "கேமராவை மூடவும்", useCameraApp: "கைப்பேசி கேமரா செயலியை பயன்படுத்தவும்",
+    cameraDenied: "கேமரா அனுமதி மறுக்கப்பட்டது. உலாவி அமைப்புகளில் இந்த தளத்திற்கு கேமராவை அனுமதிக்கவும், அல்லது கேலரியில் இருந்து பதிவேற்றவும்.",
+    cameraNotAvailable: "இந்த கைப்பேசி/உலாவியில் நேரடி கேமரா கிடைக்கவில்லை. கைப்பேசி கேமரா செயலியை அல்லது கேலரியில் இருந்து பதிவேற்றவும்.",
   },
 };
 

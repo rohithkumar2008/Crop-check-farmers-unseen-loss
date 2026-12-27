@@ -1,8 +1,10 @@
 // Screen 02 in the design photo: Leaf & Stem Disease Check.
-// Flow (Rohithkumar): before photo NO scanning. Farmer clicks Take
-// Photo / Upload -> only then GPS-machine-like scanning starts on the
-// actual photo -> crop + disease auto-detected -> Result + solution.
-// Manual crop/symptoms are optional correction only, never required.
+// Flow (Rohithkumar): before photo NO scanning. Farmer taps Take Photo
+// -> live camera shows INSIDE the scan box -> taps round shutter ->
+// photo is captured in the same box -> GPS-machine-like scanning starts
+// on the captured photo -> crop + disease auto-detected -> Result.
+// Upload from Gallery also works. Manual crop/symptoms are optional
+// correction only, never required.
 const CROPS = ["tomato", "banana", "paddy", "chilli", "maize"];
 const SYMPTOMS = [["brown spots", "sBrown"], ["yellow leaves", "sYellow"],
   ["wilting", "sWilt"], ["holes", "sHoles"], ["white powder", "sWhite"],
@@ -30,7 +32,13 @@ function pageLeaf() {
     ${screenHead(t("leafTitle"), "history", "history")}
     <div class="scan-wrap" id="scanWrap">
       <img id="scanImg" src="${IMG.leafDiseased}" alt="Leaf photo">
-      <div class="scan-frame"></div>
+      <video id="camVideo" playsinline muted autoplay hidden></video>
+      <div class="scan-frame"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i></div>
+      <div class="cam-guide" id="camGuide" hidden>${t("keepLeafInBox")}</div>
+      <button class="cam-close" id="camClose" onclick="stopCamera()" hidden
+        aria-label="${t("closeCamera")}">✕</button>
+      <button class="shutter-btn" id="shutterBtn" onclick="capturePhoto()" hidden
+        aria-label="${t("takePhoto")}"><span></span></button>
       <div class="scan-grid"></div>
       <div class="scan-line"></div>
       <div class="scan-pulse"></div>
@@ -39,11 +47,12 @@ function pageLeaf() {
       <div class="scan-progress"><div id="scanBar"></div></div>
     </div>
     <div class="two-btns">
-      <label class="btn-green file-btn">${icon("camera", 24)}<span>${t("takePhoto")}</span>
-        <input type="file" id="photoCam" accept="image/*" capture="environment" hidden></label>
-      <label class="btn-white file-btn">${icon("image", 24)}<span>${t("uploadGallery")}</span>
+      <button class="btn-green" onclick="openCamera()">${icon("camera", 24)}<span>${t("takePhoto")}</span></button>
+      <label class="btn-white file-btn" onclick="stopCamera()">${icon("image", 24)}<span>${t("uploadGallery")}</span>
         <input type="file" id="photoGal" accept="image/*" hidden></label>
     </div>
+    <input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
+    <div id="cameraMsg" class="camera-msg"></div>
     <div id="colourBox" class="colour-box"></div>
     <div id="detectBox"></div>
     <div class="tip-card">${icon("bulb", 26)}
@@ -65,6 +74,123 @@ function pageLeaf() {
     <div class="recent-row">${recent}</div>`;
   document.getElementById("photoCam").addEventListener("change", onPhoto);
   document.getElementById("photoGal").addEventListener("change", onPhoto);
+  // Centre Scan button lands here: if camera permission was already
+  // granted, open the live camera in the box straight away (one tap
+  // on Take Photo otherwise). No scanning before a photo is taken.
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "camera" })
+      .then((p) => { if (p.state === "granted" && state.page === "leaf") openCamera(); })
+      .catch(() => {});
+  }
+}
+
+// ---- Live camera inside the scan box ----
+let camStream = null;
+let camOpening = false;
+// Rear camera preferred, so farmer points the phone at the leaf.
+function cameraConstraints() {
+  return { audio: false, video: { facingMode: { ideal: "environment" },
+    width: { ideal: 1280 }, height: { ideal: 960 } } };
+}
+// Captured photo size: keep camera shape, cap the long side at 1280.
+function captureSize(videoWidth, videoHeight) {
+  if (!videoWidth || !videoHeight) return { width: 640, height: 480 };
+  const scale = Math.min(1, 1280 / Math.max(videoWidth, videoHeight));
+  return { width: Math.round(videoWidth * scale),
+    height: Math.round(videoHeight * scale) };
+}
+function cameraErrorKey(error) {
+  return error && (error.name === "NotAllowedError" ||
+    error.name === "PermissionDeniedError") ? "cameraDenied" : "cameraNotAvailable";
+}
+function showCameraError(key) {
+  const box = document.getElementById("cameraMsg");
+  if (!box) return;
+  // Fallback stays available: phone camera app + gallery upload.
+  box.innerHTML = `<div class="camera-error">${t(key)}
+    <button class="big-btn alt" onclick="document.getElementById('photoCam').click()">${t("useCameraApp")}</button></div>`;
+}
+async function openCamera() {
+  if (camStream || camOpening) return;
+  const video = document.getElementById("camVideo");
+  if (!video) return;
+  if (!window.isSecureContext || !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia) {
+    showCameraError("cameraNotAvailable");
+    return;
+  }
+  camOpening = true;
+  const status = document.getElementById("scanStatus");
+  if (status) status.innerHTML = `${icon("camera", 15)} ${t("startingCamera")}`;
+  try {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia(cameraConstraints());
+    } catch (firstError) {
+      if (cameraErrorKey(firstError) === "cameraDenied") throw firstError;
+      camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
+  } catch (error) {
+    camOpening = false;
+    if (status) status.innerHTML = `${icon("camera", 15)} ${t("readyToScan")}`;
+    showCameraError(cameraErrorKey(error));
+    return;
+  }
+  camOpening = false;
+  if (state.page !== "leaf" || !document.getElementById("camVideo")) {
+    stopCamera(); // farmer already left the screen while camera opened
+    return;
+  }
+  video.srcObject = camStream;
+  try { await video.play(); } catch (e) { /* autoplay attr also set */ }
+  const wrap = document.getElementById("scanWrap");
+  wrap.classList.remove("scanning", "scanned");
+  wrap.classList.add("camera-on");
+  video.hidden = false;
+  document.getElementById("camGuide").hidden = false;
+  document.getElementById("camClose").hidden = false;
+  document.getElementById("shutterBtn").hidden = false;
+  document.getElementById("cameraMsg").innerHTML = "";
+  status.innerHTML = `${icon("camera", 15)} ${t("cameraLive")}`;
+  document.getElementById("scanPct").textContent = t("tapShutter");
+}
+// Stop camera tracks: after capture, on gallery switch, leaving page.
+function stopCamera() {
+  if (camStream) {
+    camStream.getTracks().forEach((track) => track.stop());
+    camStream = null;
+  }
+  const video = document.getElementById("camVideo");
+  if (!video) return;
+  video.srcObject = null;
+  video.hidden = true;
+  const wrap = document.getElementById("scanWrap");
+  if (wrap) wrap.classList.remove("camera-on");
+  ["camGuide", "camClose", "shutterBtn"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
+  });
+}
+// Round shutter: capture the live frame into the same box, then scan it.
+function capturePhoto() {
+  const video = document.getElementById("camVideo");
+  if (!camStream || !video || !video.videoWidth) return;
+  const size = captureSize(video.videoWidth, video.videoHeight);
+  const canvas = document.createElement("canvas");
+  canvas.width = size.width;
+  canvas.height = size.height;
+  canvas.getContext("2d").drawImage(video, 0, 0, size.width, size.height);
+  const finish = (photoUrl) => {
+    stopCamera();
+    state.photoUrl = photoUrl;
+    document.getElementById("scanImg").src = photoUrl;
+    scanPhoto(photoUrl);
+  };
+  if (canvas.toBlob) {
+    canvas.toBlob((blob) => finish(blob ? URL.createObjectURL(blob)
+      : canvas.toDataURL("image/jpeg", 0.9)), "image/jpeg", 0.9);
+  } else {
+    finish(canvas.toDataURL("image/jpeg", 0.9));
+  }
 }
 function toggleSymptom(btn) {
   btn.classList.toggle("on");
@@ -78,6 +204,7 @@ function toggleSymptom(btn) {
 function onPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
+  stopCamera();
   state.photoUrl = URL.createObjectURL(file);
   document.getElementById("scanImg").src = state.photoUrl;
   scanPhoto(state.photoUrl);

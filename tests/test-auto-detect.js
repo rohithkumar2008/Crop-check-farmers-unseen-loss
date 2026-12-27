@@ -189,4 +189,22 @@ check("every stem disease has an improvement plan",
 check("weather spray timing preserved for stem result",
   stemResult.spray_timing_en.includes("Do not spray today"));
 
+// Live camera inside scan box: pure capture-state helpers.
+vm.runInContext(fs.readFileSync(
+  path.join(root, "frontend/src/pages/leaf-check.js"), "utf8"), sandbox);
+const { cameraConstraints, captureSize, cameraErrorKey } = sandbox;
+check("camera prefers rear camera, no audio",
+  cameraConstraints().video.facingMode.ideal === "environment" &&
+  cameraConstraints().audio === false);
+check("capture keeps camera shape, caps long side at 1280",
+  captureSize(1920, 1080).width === 1280 &&
+  captureSize(1920, 1080).height === 720 &&
+  captureSize(800, 600).width === 800);
+check("capture size falls back when camera size unknown",
+  captureSize(0, 0).width === 640 && captureSize(0, 0).height === 480);
+check("camera permission error shows denied message key",
+  cameraErrorKey({ name: "NotAllowedError" }) === "cameraDenied" &&
+  cameraErrorKey({ name: "NotFoundError" }) === "cameraNotAvailable" &&
+  cameraErrorKey(null) === "cameraNotAvailable");
+
 console.log("\nAll " + passed + " auto-detect tests passed.");

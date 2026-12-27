@@ -21,6 +21,17 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] Satellite view: green, dry, red, and safe zones visible with percentages.
 - [ ] Tap each zone → guidance text changes.
 - [ ] Leaf check before photo: NO scanning animation; ready message shows.
+- [ ] Tap Take Photo → allow camera permission → LIVE camera preview
+      shows inside the scan box itself (rear camera), guide frame +
+      "Keep one leaf or stem inside the box" text visible.
+- [ ] Tap round shutter button → photo captured in the same box, camera
+      stops, scanning animation runs on the captured photo, result opens.
+- [ ] Centre Scan bottom-nav button → scanner opens; camera auto-opens
+      if permission already granted, else one tap on Take Photo.
+- [ ] Deny camera permission → Tamil/English denied message + phone
+      camera app / gallery fallback still works, app does not break.
+- [ ] Close camera (✕) / switch to gallery / leave screen → camera
+      preview stops (no camera indicator left on).
 - [ ] Click Take Photo / Upload and select photo → only then scanning
       starts (scan line, grid, pulse, progress %) on the actual photo.
 - [ ] After scan: part (leaf/stem) + crop + disease + confidence %
