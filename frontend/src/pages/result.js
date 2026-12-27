@@ -29,11 +29,12 @@ function pageResult() {
       </div>
     </div>
     ${auto ? `<div class="card detect-basis"><b>${t("autoDetected")}: ${t(state.crop)} ${auto.part === "stem" ? t("stemWord") : t("leafWord")} • ${r.confidence}%</b>
+      ${auto.unsure ? `<p class="unsure-note">${t("notFullySure")}</p>` : ""}
       <p class="muted">${t("basisTitle")}: ${esc(LANG === "ta" ? auto.basis_ta : auto.basis_en)}</p>
       <p class="muted">${t("wrongPart")}</p>
       <div class="chips">${["leaf", "stem"].map((part) =>
         `<button class="chip ${part === (auto.part || "leaf") ? "on" : ""}" onclick="correctPart('${part}')">${part === "stem" ? t("stemWord") : t("leafWord")}</button>`).join("")}</div>
-      <p class="muted">${t("wrongCrop")}</p>
+      <p class="muted">${auto.unsure ? t("confirmCrop") : t("wrongCrop")}</p>
       <div class="chips">${["tomato", "banana", "paddy", "chilli", "maize"].map((c) =>
         `<button class="chip ${c === state.crop ? "on" : ""}" onclick="correctCrop('${c}')">${t(c)}</button>`).join("")}</div>
     </div>` : ""}
@@ -87,7 +88,7 @@ async function correctCrop(crop) {
   const disease = SAMPLE_DATA.diseases.find((d) => d.id === state.result.disease_id);
   state.result = checkLeaf(crop, disease ? disease.symptoms : state.symptoms,
     state.colours, weather);
-  if (auto) { state.result.auto = auto; state.result.confidence = auto.confidence; }
+  if (auto) { auto.unsure = false; state.result.auto = auto; state.result.confidence = auto.confidence; }
   pageResult();
 }
 

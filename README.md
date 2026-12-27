@@ -96,16 +96,23 @@ AI models in the browser (not trained by us): MobileNetV2 PlantVillage
 (tomato, maize, bell pepper/chilli) and a ViT crop model
 (cabrel09/crop_leaf_disease_detector, MIT; rice/paddy and maize).
 On top of them, **we trained our own small crop layer** (logistic
-regression in `frontend/src/components/auto-detect.js`) on 394 labelled
-leaf photos: public Hugging Face datasets (banana 64, paddy 100,
+regression in `frontend/src/components/auto-detect.js`) on 420 labelled
+photos: 394 leaf photos from public Hugging Face datasets (banana 64, paddy 100,
 tomato 40, maize 36, chilli 34) plus **120 labelled tomato leaf
 photos from teammate Nittin's dataset** (20 each: bacterial spot,
 early blight, late blight, leaf mold, yellow leaf curl virus,
 healthy; source PlantVillage). Before adding Nittin's data the layer
 scored 266/274 (97%) in 5-fold cross-check and 119/120 crop /
 112/120 exact disease on Nittin's photos; retrained on all 394, the
-5-fold cross-check is **393/394 crop correct (99.7%**: tomato
-160/160, banana 63/64, paddy 100/100, chilli 34/34, maize 36/36).
+5-fold cross-check was 393/394 crop correct. After a paddy field
+photo was wrongly called banana at 95%, we added 26 banana/paddy
+field-scene photos (Wikimedia Commons) and retrained: 5-fold
+cross-check on 420 is **412/420 crop correct (banana 71/75, paddy
+111/115)**; before that, paddy field scenes scored 0/15. When the
+top-2 crops are close (e.g. banana vs paddy) or banana wins with
+low model support, the app caps confidence at 68% and shows
+"Not fully sure - please confirm the crop" instead of a confident
+wrong answer.
 Nittin's satellite data is also integrated: real Copernicus
 Sentinel-2 L2A grid data (30 Nov 2026, Thanjavur area, 100 grid
 cells, mean NDVI 0.61, mean NDMI 0.22) is field-4 in
@@ -115,7 +122,13 @@ warning, not a disease diagnosis. Unwanted photos are gated: a face/object/blank
 "Leaf is not detected" with no disease result (gate tuned on the
 394 labelled leaf photos + 17 non-leaf photos: leaf accepted
 385/394, non-leaf rejected 16/17, faces 7/7; a dog-in-grass photo
-with real plants was the one accepted non-leaf). Dataset photos are cleaner than real field photos, so field
+with real plants was the one accepted non-leaf). Wrong/unwanted
+leaves (apple, grape, round tree leaf etc.) also show "This leaf
+is not detected / not in our supported crops" with no disease:
+flagged 32/33 unsupported PlantVillage leaves, 3/394 supported.
+Banana false positives on 378 labelled non-banana photos went
+from 16 (12 confident) before to 0 after retraining + wrong-leaf
+gate on the training/field set; cross-check is the honest estimate. Dataset photos are cleaner than real field photos, so field
 accuracy will be lower; the farmer can correct the crop on the result
 screen if it is wrong. Banana disease still comes from leaf colour
 analysis (no free banana model we could verify in the browser).

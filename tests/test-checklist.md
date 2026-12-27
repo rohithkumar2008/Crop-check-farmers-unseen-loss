@@ -77,3 +77,7 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] Blank wall / object / screenshot photo -> same message, Try Again
       reopens camera, Upload from Gallery works.
 - [ ] Clear leaf and stem photos still give crop + disease result.
+- [ ] Paddy field photo (grain heads) -> paddy or "Not fully sure"
+      with confirm-crop chips, never confident banana 95%.
+- [ ] Wrong leaf (apple/grape/round tree leaf) -> "This leaf is not
+      detected / not in our supported crops", no banana disease.

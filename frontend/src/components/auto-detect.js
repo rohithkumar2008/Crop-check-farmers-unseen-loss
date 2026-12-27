@@ -8,11 +8,14 @@
 //      b) ViT crop model (cabrel09, MIT) - rice/paddy and maize
 //         classes the first model does not have.
 //   2. OUR OWN TRAINED crop layer (27 Dec 2026): a small logistic-
-//      regression classifier we trained on 394 labelled leaf photos
-//      (banana 64, paddy 100, tomato 40, maize 36, chilli 34; public
-//      Hugging Face datasets, see README). Inputs are the two model
-//      scores + leaf colour/shape features. 5-fold cross-check:
-//      393/394 crop correct (99.7%). Weights are below as plain numbers.
+//      regression classifier we trained on 420 labelled photos
+//      (394 leaf photos: banana 64, paddy 100, tomato 40, maize 36,
+//      chilli 34, public Hugging Face datasets incl. Nittin dataset;
+//      plus 26 banana/paddy field-scene photos, Wikimedia Commons,
+//      added 27 Dec after a paddy field photo was called banana).
+//      Inputs are the two model scores + leaf colour/shape features.
+//      5-fold cross-check on 420: 412/420 crop correct (banana
+//      71/75, paddy 111/115). Weights are below as plain numbers.
 //      The base models are pretrained by others; only this small
 //      combining layer is trained by us - we say so honestly.
 //   3. Leaf colour + shape analysis always runs and decides the
@@ -243,34 +246,34 @@ function mapModelResults(results) {
 
 // ---------- 3. Our trained crop layer + combine everything ----------
 
-// Trained by us on 394 labelled leaf photos (see header). Feature order:
+// Trained by us on 420 labelled photos (see header). Feature order:
 // plant tomato/maize/chilli/other/top, rice paddy/maize/potato/wheat/
 // invalid/top, green/yellow/brown/white/dark/coverage/spotAreas/aspect.
 const TRAINED_CROPS = ["tomato", "banana", "paddy", "chilli", "maize"];
-const TRAINED_MEAN = [0.4271,0.2907,0.1333,0.1488,0.7944,0.3012,0.1123,0.4707,0.057,0.0459,0.8966,0.4303,0.0792,0.0818,0.0152,0.1096,0.5914,0.2118,0.3565];
-const TRAINED_STD = [0.4738,0.4217,0.3067,0.2795,0.2436,0.4362,0.2962,0.4787,0.1814,0.1531,0.1832,0.2627,0.1166,0.105,0.0362,0.105,0.2283,0.1947,0.0394];
+const TRAINED_MEAN = [0.3873,0.2473,0.1143,0.2511,0.7024,0.2402,0.0937,0.381,0.1188,0.1521,0.8936,0.3732,0.0976,0.1002,0.032,0.1127,0.5712,0.2678,0.355];
+const TRAINED_STD = [0.4465,0.3878,0.2799,0.3416,0.2964,0.4059,0.2667,0.4645,0.2801,0.3221,0.1828,0.2707,0.1294,0.1064,0.0637,0.1038,0.2242,0.2342,0.0384];
 // One row per feature, one column per crop; last row is the bias.
 const TRAINED_WEIGHTS = [
-  [1.0232,-0.127,-0.2147,-0.4598,-0.2217],
-  [-0.4645,-0.1182,0.3104,-0.1733,0.4458],
-  [-0.7433,0.0517,-0.0503,0.9601,-0.2182],
-  [-0.218,0.337,-0.0491,-0.0126,-0.0573],
-  [0.1366,-0.3239,-0.1549,0.2047,0.1374],
-  [-0.3215,0.0601,0.9102,-0.3596,-0.2891],
-  [-0.274,0.0054,-0.5015,-0.0784,0.8484],
-  [0.5641,-0.315,-0.4409,0.434,-0.2422],
-  [-0.1651,0.3615,-0.111,-0.0758,-0.0096],
-  [-0.0984,0.2741,-0.0525,-0.091,-0.0323],
-  [-0.0004,-0.3658,0.3533,-0.1455,0.1584],
-  [-0.3082,0.2068,0.3673,-0.1004,-0.1654],
-  [-0.1083,0.1572,-0.1037,-0.0494,0.1042],
-  [0.1019,0.1267,-0.2355,-0.1268,0.1337],
-  [-0.0491,0.0286,0.0188,0.033,-0.0313],
-  [0.0492,0.0894,0.0275,-0.033,-0.1331],
-  [-0.3618,0.3776,0.2583,-0.1964,-0.0776],
-  [0.0737,0.0758,-0.3073,-0.0164,0.174],
-  [-0.0826,1.0395,-0.6459,-0.1332,-0.1778],
-  [1.3331,-0.1787,0.1714,-0.6244,-0.7013],
+  [0.9869,0.1218,-0.4909,-0.4137,-0.2041],
+  [-0.3067,-0.4912,0.4107,-0.1152,0.5024],
+  [-0.6835,0.2159,-0.2612,0.9137,-0.1848],
+  [-0.3816,0.2216,0.3894,-0.0771,-0.1523],
+  [0.3661,-0.654,-0.2087,0.2798,0.2168],
+  [-0.1797,-0.2268,0.8912,-0.3042,-0.1806],
+  [-0.1788,0.0131,-0.6329,-0.0467,0.8453],
+  [0.7978,-0.3494,-0.7333,0.444,-0.159],
+  [-0.4959,0.6972,-0.0221,-0.0902,-0.089],
+  [-0.3194,0.0565,0.5495,-0.1336,-0.153],
+  [0.0395,-0.2944,0.1376,-0.0786,0.196],
+  [-0.2375,0.4321,-0.0186,-0.0415,-0.1345],
+  [-0.2047,0.1578,0.1581,-0.1854,0.0743],
+  [0.1623,0.7835,-0.9017,-0.1195,0.0753],
+  [-0.1291,0.0685,0.1188,-0.0161,-0.0421],
+  [0.049,0.0906,-0.0222,-0.0035,-0.1139],
+  [-0.3267,0.9801,-0.3569,-0.2109,-0.0857],
+  [0.0076,-0.1752,0.1138,-0.0207,0.0745],
+  [-0.0252,0.7692,-0.5194,-0.0585,-0.1661],
+  [0.5389,0.4427,1.2077,-1.0721,-1.1173],
 ];
 function sumScores(results, match) {
   return (results || []).filter((r) => r.label.includes(match))
@@ -412,11 +415,37 @@ function combineDetection(features, plantResults, riceResults) {
   // Unwanted photo (face/object/blank): no crop, no disease, no result.
   const gate = leafPresenceGate(features, plantResults, riceResults);
   if (!gate.detected) {
-    return { rejected: true, part: null, crop: null, diseaseId: null,
+    return { rejected: true, reason: "not-detected", part: null, crop: null, diseaseId: null,
       symptoms: [], confidence: 0, method: "not-detected", gate,
       modelLabel: null, modelScore: 0,
       basis_en: "Leaf is not detected in this photo.",
       basis_ta: "இந்த புகைப்படத்தில் இலை கண்டறியப்படவில்லை." };
+  }
+  // Wrong/unwanted leaf: a real leaf, but not one of our supported
+  // crops (apple/grape/potato/round tree leaf...). Plant model top
+  // class is an unsupported crop with high score and supported-crop
+  // support is low -> honest message, no forced banana/disease.
+  // Tuned: flagged 32/33 unsupported PlantVillage leaves, only
+  // 3/394 supported leaves (banana) and 2/15 paddy field scenes.
+  if (Array.isArray(plantResults) && plantResults.length &&
+      Array.isArray(riceResults) && riceResults.length) {
+    const top = plantResults[0];
+    const supportedTop = ["Tomato", "Corn (Maize)", "Bell Pepper"]
+      .some((m) => top.label.includes(m));
+    const plantSupport = sumScores(plantResults, "Tomato") +
+      sumScores(plantResults, "Corn (Maize)") +
+      sumScores(plantResults, "Bell Pepper");
+    const riceWheat = sumScores(riceResults, "Rice___") +
+      sumScores(riceResults, "Corn___") + sumScores(riceResults, "Wheat");
+    if (!supportedTop && top.score >= 0.5 && plantSupport < 0.25 &&
+        riceWheat < 0.35) {
+      return { rejected: true, reason: "wrong-leaf", part: null,
+        crop: null, diseaseId: null, symptoms: [], confidence: 0,
+        method: "not-supported", gate, modelLabel: top.label,
+        modelScore: Math.round(top.score * 100),
+        basis_en: "This leaf is not in our supported crops.",
+        basis_ta: "இந்த இலை எங்கள் ஆதரவு பயிர்களில் இல்லை." };
+    }
   }
   const shape = guessCropFromShape(features);
   const colour = diseaseFromColours(features);
@@ -438,10 +467,23 @@ function combineDetection(features, plantResults, riceResults) {
         plantResults.length && riceResults.length) {
       crop = trainedCropGuess(features, plantResults, riceResults).crop;
     }
-    const confidence = Math.max(52, Math.min(88, Math.round(
+    let confidence = Math.max(52, Math.min(88, Math.round(
       (stem.confidence + 45 + partGuess.probability * 45) / 2)));
+    // Same calibration as leaf: close banana/paddy crop decision
+    // (e.g. paddy field stalks) is not fully sure, cap confidence.
+    let unsure = false, secondCrop = null, cropMargin = null;
+    if (Array.isArray(plantResults) && Array.isArray(riceResults) &&
+        plantResults.length && riceResults.length) {
+      const guess = trainedCropGuess(features, plantResults, riceResults);
+      const ranked = Object.entries(guess.probs).sort((a, b) => b[1] - a[1]);
+      secondCrop = ranked[1][0];
+      cropMargin = Math.round((ranked[0][1] - ranked[1][1]) * 100);
+      const pair = [crop, secondCrop].sort().join() === "banana,paddy";
+      unsure = cropMargin < 25 || (pair && cropMargin < 40);
+      if (unsure) confidence = Math.min(confidence, cropMargin < 10 ? 62 : 68);
+    }
     return {
-      part: "stem", partProbability: partPct,
+      part: "stem", partProbability: partPct, unsure, secondCrop, cropMargin,
       crop, diseaseId: stem.diseaseId, symptoms: stem.symptoms,
       confidence, method: "stem-trained+colour",
       modelLabel: null, modelScore: 0,
@@ -470,19 +512,37 @@ function combineDetection(features, plantResults, riceResults) {
       label = top.label; labelScore = top.score;
     }
     const agree = diseaseId === colour.diseaseId;
-    const confidence = Math.max(58, Math.min(96, Math.round(
+    // Confidence calibration: banana has no AI model of its own, so
+    // it can win by elimination on field scenes. When the top-2
+    // crops are close, or banana wins with low model support, we
+    // are NOT fully sure: cap confidence and ask farmer to confirm
+    // the crop instead of showing a confident wrong answer.
+    const ranked = Object.entries(guess.probs).sort((a, b) => b[1] - a[1]);
+    const secondCrop = ranked[1][0];
+    const margin = ranked[0][1] - ranked[1][1];
+    const plantSupport = sumScores(plantResults, "Tomato") +
+      sumScores(plantResults, "Corn (Maize)") +
+      sumScores(plantResults, "Bell Pepper");
+    const riceSupport = sumScores(riceResults, "Rice___") +
+      sumScores(riceResults, "Corn___");
+    const bananaPaddyPair = [crop, secondCrop].sort().join() === "banana,paddy";
+    const unsure = margin < 0.25 || (bananaPaddyPair && margin < 0.4) ||
+      (crop === "banana" && plantSupport < 0.3 && riceSupport < 0.3);
+    let confidence = Math.max(58, Math.min(96, Math.round(
       56 + guess.probability * 36 + (agree ? 4 : 0))));
+    if (unsure) confidence = Math.min(confidence, margin < 0.1 ? 62 : 68);
     const cropPct = Math.round(guess.probability * 100);
     return {
       part: "leaf", partProbability: partPct,
       crop, diseaseId, symptoms: colour.symptoms, confidence,
       method: "ai+colour", modelLabel: label,
       modelScore: Math.round(labelScore * 100), cropProbability: cropPct,
-      basis_en: "Our trained crop layer (trained on 394 labelled leaf " +
-        "photos, incl. Nittin dataset) + 2 AI models detected " + crop + " leaf (" + cropPct +
+      unsure, secondCrop, cropMargin: Math.round(margin * 100),
+      basis_en: "Our trained crop layer (trained on 420 labelled photos, " +
+        "incl. Nittin dataset + field photos) + 2 AI models detected " + crop + " leaf (" + cropPct +
         "%)" + (label ? ", " + label : ", disease from leaf colours") +
         ". " + basisEn,
-      basis_ta: "எங்கள் பயிற்சி பெற்ற பயிர் அடுக்கு (394 பெயரிடப்பட்ட இலை " +
+      basis_ta: "எங்கள் பயிற்சி பெற்ற பயிர் அடுக்கு (420 பெயரிடப்பட்ட " +
         "புகைப்படங்களில் பயிற்சி) + 2 AI மாதிரிகள் " + crop + " இலை (" +
         cropPct + "%) கண்டறிந்தன" +
         (label ? ", " + label : ", நோய் இலை நிறங்களிலிருந்து") + ". " + basisTa,

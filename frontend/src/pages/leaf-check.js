@@ -246,13 +246,17 @@ async function scanPhoto(photoUrl) {
     state.detection = null;
     state.rejectedPhoto = true;
     state.symptoms = [];
-    pctBox.textContent = t("leafNotDetected");
-    status.innerHTML = `${icon("leaf", 15)} ${t("leafNotDetected")}`;
+    const msgTitle = detection.reason === "wrong-leaf"
+      ? t("leafNotSupported") : t("leafNotDetected");
+    const msgSub = detection.reason === "wrong-leaf"
+      ? t("leafNotSupportedSub") : t("leafNotDetectedSub");
+    pctBox.textContent = msgTitle;
+    status.innerHTML = `${icon("leaf", 15)} ${msgTitle}`;
     document.getElementById("colourBox").textContent = "";
     document.getElementById("detectBox").innerHTML = `
       <div class="detect-card reject-card">
-        <b>${t("leafNotDetected")}</b>
-        <p>${t("leafNotDetectedSub")}</p>
+        <b>${msgTitle}</b>
+        <p>${msgSub}</p>
         <button class="big-btn" onclick="openCamera()">${t("tryAgain")}</button>
         <button class="big-btn alt" onclick="document.getElementById('photoGal').click()">${t("uploadGallery")}</button>
       </div>`;
@@ -274,6 +278,7 @@ async function scanPhoto(photoUrl) {
     <div class="detect-card">
       <b>${t("autoDetected")}: ${t(detection.crop)} ${detection.part === "stem" ? t("stemWord") : t("leafWord")}</b>
       <div class="detect-disease">${esc(diseaseName)} • ${detection.confidence}% ${t("confidence")}</div>
+      ${detection.unsure ? `<div class="detect-disease">${t("notFullySure")}</div>` : ""}
       <small>${detection.part === "stem" ? t("stemMethod") : detection.method === "ai+colour" ? t("aiMethod") : t("colourMethod")}</small>
       <button class="big-btn" onclick="submitLeaf()">${t("viewResult")}</button>
     </div>`;

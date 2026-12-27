@@ -82,6 +82,10 @@ const TEXT = {
     leafNotDetected: "Leaf is not detected",
     leafNotDetectedSub: "Please take a clear photo of one leaf or stem inside the box.",
     tryAgain: "Try Again",
+    notFullySure: "Not fully sure - please confirm the crop below.",
+    confirmCrop: "Is this crop correct? Tap the correct crop:",
+    leafNotSupported: "This leaf is not detected",
+    leafNotSupportedSub: "This leaf is not in our supported crops. Please take a photo of a tomato, banana, paddy, chilli or maize leaf or stem.",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -164,6 +168,10 @@ const TEXT = {
     leafNotDetected: "இலை கண்டறியப்படவில்லை",
     leafNotDetectedSub: "ஒரு இலை அல்லது தண்டின் தெளிவான புகைப்படத்தை பெட்டிக்குள் எடுக்கவும்.",
     tryAgain: "மீண்டும் முயற்சிக்கவும்",
+    notFullySure: "முழுமையாக உறுதியாக இல்லை - கீழே பயிரை உறுதி செய்யவும்.",
+    confirmCrop: "இந்த பயிர் சரியா? சரியான பயிரை தட்டவும்:",
+    leafNotSupported: "இந்த இலை கண்டறியப்படவில்லை",
+    leafNotSupportedSub: "இந்த இலை எங்கள் ஆதரவு பயிர்களில் இல்லை. தக்காளி, வாழை, நெல், மிளகாய் அல்லது சோள இலை அல்லது தண்டின் புகைப்படம் எடுக்கவும்.",
   },
 };
 

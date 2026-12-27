@@ -112,7 +112,7 @@ check("trained layer picks paddy, not maize",
 const paddyDetect = combineDetection(paddyFeatures, paddyPlant, paddyRice);
 check("paddy auto-detected with leaf-spot disease",
   paddyDetect.crop === "paddy" && paddyDetect.diseaseId === "leaf-spot" &&
-  paddyDetect.basis_en.includes("394 labelled"));
+  paddyDetect.basis_en.includes("420 labelled"));
 // Banana photo (sigatoka): neither model has banana; trained layer
 // learned the pattern (cross-check banana 61/64, old pipeline 0/64).
 const bananaFeatures = { green: 12, yellow: 28, brown: 29, white: 2, dark: 12,
@@ -247,5 +247,65 @@ check("borderline leaf rescued when model very confident",
     coverage: 16, centreGreen: 6, centreSkin: 3, sat: 25, edge: 2 },
     [{ label: "Tomato with Early Blight", score: 0.98 }],
     [{ label: "Invalid", score: 0.01 }]).detected === true);
+
+// Banana vs paddy field photo (Mr Rohith bug report): paddy field
+// with grain heads was called Banana 95%. Recorded model scores +
+// colours from that photo; retrained layer must not be confident.
+const paddyField = { green: 16, yellow: 34, brown: 6, white: 21, dark: 9,
+  coverage: 56, spotAreas: 12, elongation: 1, centreGreen: 26,
+  centreSkin: 18, sat: 52, edge: 6, colPeak: 32 };
+const paddyFieldPlant = [
+  { label: "Potato with Early Blight", score: 0.537 },
+  { label: "Potato with Late Blight", score: 0.243 },
+  { label: "Tomato with Late Blight", score: 0.037 },
+  { label: "Corn (Maize) with Northern Leaf Blight", score: 0.032 }];
+const paddyFieldRice = [
+  { label: "Wheat___Brown_Rust", score: 0.315 },
+  { label: "Invalid", score: 0.191 },
+  { label: "Corn___Gray_Leaf_Spot", score: 0.166 },
+  { label: "Wheat___Yellow_Rust", score: 0.145 },
+  { label: "Rice___Leaf_Blast", score: 0.098 }];
+const pf = combineDetection(paddyField, paddyFieldPlant, paddyFieldRice);
+check("paddy field photo not confident banana (paddy or unsure, cap 68)",
+  pf.rejected !== true && pf.confidence <= 68 &&
+  (pf.crop === "paddy" || pf.unsure === true));
+check("close banana/paddy decision is marked not fully sure",
+  pf.unsure === true && pf.secondCrop !== undefined);
+// Clear paddy leaf: rice model sure -> paddy, high confidence allowed.
+const clearPaddy = combineDetection(
+  { green: 54, yellow: 2, brown: 1, white: 8, dark: 0, coverage: 57,
+    spotAreas: 7, elongation: 1, centreGreen: 70, centreSkin: 1,
+    sat: 50, edge: 2, colPeak: 12 },
+  [{ label: "Healthy Corn (Maize) Plant", score: 0.56 },
+   { label: "Corn (Maize) with Northern Leaf Blight", score: 0.04 }],
+  [{ label: "Rice___Brown_Spot", score: 0.999 },
+   { label: "Invalid", score: 0.0001 }]);
+check("clear paddy leaf detected as paddy, not unsure",
+  clearPaddy.crop === "paddy" && clearPaddy.unsure === false);
+
+// Wrong/unwanted leaf: round tree leaf (Mr Rohith screenshot) was
+// called Banana 92%. Plant model top is Grape 84% (unsupported).
+const roundLeaf = combineDetection(
+  { green: 59, yellow: 1, brown: 1, white: 22, dark: 13, coverage: 61,
+    spotAreas: 9, elongation: 1, centreGreen: 81, centreSkin: 1,
+    sat: 26, edge: 4.2, colPeak: 20 },
+  [{ label: "Healthy Grape Plant", score: 0.84 },
+   { label: "Healthy Bell Pepper Plant", score: 0.04 },
+   { label: "Healthy Tomato Plant", score: 0.02 }],
+  [{ label: "Potato___Healthy", score: 0.35 },
+   { label: "Corn___Gray_Leaf_Spot", score: 0.30 },
+   { label: "Invalid", score: 0.23 }]);
+check("wrong round leaf rejected as not supported, no banana disease",
+  roundLeaf.rejected === true && roundLeaf.reason === "wrong-leaf" &&
+  roundLeaf.crop === null && roundLeaf.diseaseId === null);
+// Apple leaf (unsupported PlantVillage crop) also rejected.
+const appleLeaf = combineDetection(
+  { green: 45, yellow: 5, brown: 15, white: 2, dark: 8, coverage: 65,
+    spotAreas: 25, elongation: 1.2, centreGreen: 55, centreSkin: 1,
+    sat: 40, edge: 3, colPeak: 20 },
+  [{ label: "Apple with Black Rot", score: 0.99 }],
+  [{ label: "Invalid", score: 0.9 }]);
+check("unsupported apple leaf rejected as wrong leaf",
+  appleLeaf.rejected === true && appleLeaf.reason === "wrong-leaf");
 
 console.log("\nAll " + passed + " auto-detect tests passed.");
