@@ -50,7 +50,7 @@ smartphone already in the farmer's pocket.
 5. Reports: the check is saved in history.
 
 ## Team roles
-- **Akash Amalan** — Team Lead, frontend owner (pages, components, styles,
+- **Akash Amalan** — Team Lead, Frontend Developer & UI/UX Designer (pages, components, styles,
   assets).
 - **Rohithkumar** — Backend Developer (backend logic, AI model
   integration, diagrams, README, testing).

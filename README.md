@@ -76,7 +76,7 @@ crop-check/
 ```
 
 ## Team
-- Akash Amalan — Team Lead, frontend owner
+- Akash Amalan — Team Lead, Frontend Developer & UI/UX Designer
 - Rohithkumar — Backend Developer (backend logic, AI model integration, diagrams, README, testing)
 - Nittin — data and testing
 - Nevetha R S — lead presenter, PPT content
