@@ -15,6 +15,7 @@ function pageHistory() {
   app().innerHTML = `
     ${screenHead(t("reportsTitle"), "history", "history")}
     <p class="muted" style="margin:2px 2px 6px">${t("reportsSub")}</p>
+    ${reminderCardHtml()}
     <div class="card">${items}</div>
     ${list.length ? `<button class="big-btn alt" onclick="localStorage.removeItem('cropCheckHistory');go('history')">${t("clearReports")}</button>` : ""}
     <button class="big-btn" onclick="go('leaf')">${t("scanLeaf")}</button>`;

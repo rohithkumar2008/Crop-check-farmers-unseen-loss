@@ -35,7 +35,13 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    seriousness, solution steps, weather-based spray timing advice (rain
    expected = do not spray today; high humidity = disease spreads fast,
    act today), "what happens after 7 days if ignored" warning, and an
-   agriculture-officer confirmation line.
+   agriculture-officer confirmation line. "Remind me after 7 days"
+   saves a recheck reminder on the phone (localStorage, with crop,
+   disease and leaf thumbnail); Home/Advice shows days left, and on
+   the due day a "Time to check again" banner opens the scanner for a
+   before-after compare. No server push — the reminder shows when the
+   app is opened, plus a browser notification on the due day only if
+   the farmer allowed notifications.
 6. **History / Reports** — past checks saved on the phone (localStorage).
 
 ## How to run
@@ -58,6 +64,8 @@ team structure does not have one — see
 node tests/test-backend.js
 node tests/test-weather.js
 node tests/test-auto-detect.js
+node tests/test-satellite.js
+node tests/test-reminder.js
 ```
 
 See `tests/test-checklist.md` for the manual phone-view checklist.

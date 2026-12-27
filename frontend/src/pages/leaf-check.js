@@ -348,6 +348,12 @@ async function submitLeaf() {
       state.result.auto = state.detection;
     }
   }
+  const prevReminder = nearestReminder();
+  state.compare = prevReminder
+    ? compareChecks(prevReminder, state.result, state.crop) : null;
+  if (prevReminder && reminderStatus(prevReminder) !== "upcoming") {
+    cancelReminder(prevReminder.id); // recheck done; banner stops
+  }
   saveHistory({ date: new Date().toLocaleString("en-IN"), crop: state.crop, part: state.detection ? state.detection.part : "leaf",
     village: state.field.village, disease_ta: state.result.disease_ta,
     disease_en: state.result.disease_en, seriousness: state.result.seriousness });

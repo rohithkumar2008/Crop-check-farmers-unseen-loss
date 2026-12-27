@@ -10,3 +10,4 @@ function go(page) {
 }
 renderNav();
 go("home");
+notifyDueReminder();

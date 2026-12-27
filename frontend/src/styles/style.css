@@ -467,3 +467,30 @@ html[data-theme="dark"] .sat-health-title { color: #a9c2ad; }
 html[data-theme="dark"] .sat-bar-track, html[data-theme="dark"] .sat-stack { background: #0f1f15; }
 html[data-theme="dark"] .sat-place.bad { background: #3a1d1a; color: #ffc9c4; border-color: #7a3a34; }
 html[data-theme="dark"] .sat-place.good { background: #17301f; color: #c9ecd0; border-color: #2e5c3e; }
+
+/* 7-day recheck reminder + before-after compare */
+.reminder-card { display: flex; gap: 13px; align-items: center; width: 100%;
+  background: #fff; border: 1.5px solid #bfe3c6; border-radius: 16px;
+  padding: 13px 14px; margin: 12px 0; text-align: left; }
+.reminder-card img { width: 58px; height: 48px; object-fit: cover;
+  border-radius: 10px; flex: none; }
+.reminder-card .menu-text { flex: 1; min-width: 0; }
+.reminder-card.due, .reminder-card.overdue { background: #fff6ec;
+  border: 2px solid #f08c00; }
+.reminder-card.due b, .reminder-card.overdue b { color: #9a4a08; font-size: 17px; }
+.reminder-actions { display: flex; flex-direction: column; gap: 7px; flex: none; }
+.reminder-scan { background: #178a3c; color: #fff; border: 0; border-radius: 999px;
+  padding: 8px 14px; font-weight: 700; cursor: pointer; }
+.reminder-cancel { background: none; border: 0; color: #b3261e; font-size: 12.5px;
+  font-weight: 600; cursor: pointer; padding: 2px; }
+.compare-card { padding: 16px; margin-top: 14px; }
+.compare-row { display: flex; gap: 13px; align-items: center; margin: 8px 0; }
+.compare-row img { width: 72px; height: 60px; object-fit: cover;
+  border-radius: 10px; flex: none; }
+.compare-row small { color: #5f7263; font-weight: 700; }
+html[lang="ta"] .reminder-card small, html[lang="ta"] .compare-card p { line-height: 1.65; }
+html[data-theme="dark"] .reminder-card { background: #16261b; border-color: #2e5c3e; }
+html[data-theme="dark"] .reminder-card.due, html[data-theme="dark"] .reminder-card.overdue {
+  background: #33240f; border-color: #f08c00; }
+html[data-theme="dark"] .reminder-card.due b, html[data-theme="dark"] .reminder-card.overdue b { color: #ffd8a8; }
+html[data-theme="dark"] .compare-row small { color: #a9c2ad; }

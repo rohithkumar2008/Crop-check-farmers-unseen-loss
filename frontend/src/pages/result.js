@@ -41,6 +41,7 @@ function pageResult() {
     ${!auto && state.manualCheck ? `<div class="card detect-basis">
       <b>${t("manualCheck")}: ${t(state.crop)}</b>
       <p class="muted">${t("manualCheckSub")}</p></div>` : ""}
+    ${compareCardHtml()}
     <div class="advice-card">
       <div class="advice-head">${icon("leaf", 20)}<b>${t("solutionTitle")}</b>
         <span class="ta-pill">தமிழ்</span></div>
@@ -64,11 +65,12 @@ function pageResult() {
       <span class="action-ic" style="background:#e8590c">${icon("warn", 20)}</span>
       <div><b>${t("warn7Title")}</b><p>${esc(warn)}</p></div>
     </div>
-    <button class="next-card" onclick="go('leaf')">
-      <span class="action-ic" style="background:#e6f5e8;color:#178a3c">${icon("shield", 20)}</span>
-      <span class="menu-text"><b>${t("nextCheck")}</b><small>${t("nextCheckSub")}</small></span>
+    <button class="next-card" id="reminderBtn" onclick="setSevenDayReminder()">
+      <span class="action-ic" style="background:#e6f5e8;color:#178a3c">${icon("bell", 20)}</span>
+      <span class="menu-text"><b>${t("remind7")}</b><small>${t("remind7Sub").replace("{date}", fmtDate(addDays(new Date(), 7).toISOString()))}</small></span>
       <span class="chev">›</span>
     </button>
+    <p id="reminderMsg" class="muted center"></p>
     <div class="two-btns">
       <button class="btn-green" onclick="listenAdvice()">${icon("speaker", 21)}
         <span>${LANG === "ta" ? t("listenTamil") : t("listenEnglish")}<small>${LANG === "ta" ? "Listen in Tamil" : "தமிழில் கேளுங்கள்"}</small></span></button>

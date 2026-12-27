@@ -10,6 +10,7 @@ function pageHome() {
       <p class="tagline">${t("tagline")}</p>
       <span class="pill">${icon("leaf", 15)} ${t("pill")}</span>
     </div>
+    ${reminderCardHtml()}
     <img class="hero-img" src="${IMG.farm}" alt="Farm field">
     <h2 class="home-title">${t("welcome")}<br>${t("welcome2")}</h2>
     <button class="menu-card" onclick="go('satellite')">
