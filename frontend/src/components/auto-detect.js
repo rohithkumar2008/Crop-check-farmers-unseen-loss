@@ -8,14 +8,19 @@
 //      b) ViT crop model (cabrel09, MIT) - rice/paddy and maize
 //         classes the first model does not have.
 //   2. OUR OWN TRAINED crop layer (27 Dec 2026): a small logistic-
-//      regression classifier we trained on 420 labelled photos
+//      regression classifier we trained on 472 labelled photos
 //      (394 leaf photos: banana 64, paddy 100, tomato 40, maize 36,
 //      chilli 34, public Hugging Face datasets incl. Nittin dataset;
-//      plus 26 banana/paddy field-scene photos, Wikimedia Commons,
-//      added 27 Dec after a paddy field photo was called banana).
-//      Inputs are the two model scores + leaf colour/shape features.
-//      5-fold cross-check on 420: 412/420 crop correct (banana
-//      71/75, paddy 111/115). Weights are below as plain numbers.
+//      plus 78 banana/paddy/maize field-scene photos, Wikimedia
+//      Commons + farmer bug-report photos, added 27 Dec after paddy
+//      panicle/field photos were called banana and maize field
+//      photos were rejected or called banana).
+//      Inputs are the two model scores + leaf colour/shape/texture
+//      features (thin-blade transitions, broad green blob, edge).
+//      5-fold cross-check on 472: 423/472 crop correct (banana
+//      72/93, paddy 116/130, maize 42/55); field scenes are harder
+//      than dataset leaves, so unsure cases are capped + confirm
+//      chips. Weights are below as plain numbers.
 //      The base models are pretrained by others; only this small
 //      combining layer is trained by us - we say so honestly.
 //   3. Leaf colour + shape analysis always runs and decides the
@@ -152,8 +157,52 @@ function analyseLeafPixels(px, width, height) {
     for (let x = start; x < start + bandW; x++) s += colPlant[x];
     band = Math.max(band, s / bandW);
   }
+  // Thin-blade texture: paddy/maize blades cross a scan line many
+  // times; broad banana/pepper leaves cross few times and form one
+  // large green blob. Used by the trained crop layer + broad guard.
+  let transRow = 0, transCol = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 1; x < width; x++) {
+      if (isPlant[y * width + x] !== isPlant[y * width + x - 1]) transRow++;
+    }
+  }
+  for (let x = 0; x < width; x++) {
+    for (let y = 1; y < height; y++) {
+      if (isPlant[y * width + x] !== isPlant[(y - 1) * width + x]) transCol++;
+    }
+  }
+  // Largest connected green area (broad leaf = one big blob).
+  // Downsampled grid keeps this fast on phone photos.
+  const step = Math.max(1, Math.round(Math.max(width, height) / 120));
+  const gw = Math.ceil(width / step), gh = Math.ceil(height / step);
+  const gridGreen = new Uint8Array(gw * gh);
+  for (let gy = 0; gy < gh; gy++) {
+    for (let gx = 0; gx < gw; gx++) {
+      gridGreen[gy * gw + gx] = isGreen[(gy * step) * width + gx * step];
+    }
+  }
+  const seen = new Uint8Array(gw * gh);
+  let greenBlobCells = 0;
+  for (let start = 0; start < gw * gh; start++) {
+    if (!gridGreen[start] || seen[start]) continue;
+    let cells = 0;
+    const stack = [start]; seen[start] = 1;
+    while (stack.length) {
+      const cell = stack.pop(); cells++;
+      const cx = cell % gw, cy = (cell / gw) | 0;
+      const near = [cx > 0 ? cell - 1 : -1, cx < gw - 1 ? cell + 1 : -1,
+        cy > 0 ? cell - gw : -1, cy < gh - 1 ? cell + gw : -1];
+      for (const n of near) {
+        if (n >= 0 && gridGreen[n] && !seen[n]) { seen[n] = 1; stack.push(n); }
+      }
+    }
+    if (cells > greenBlobCells) greenBlobCells = cells;
+  }
   const round1 = (n) => Math.round(n * 10) / 10;
   return {
+    transRow: round1(transRow / Math.max(1, height) * 120 / Math.max(1, width)),
+    transCol: round1(transCol / Math.max(1, width) * 120 / Math.max(1, height)),
+    greenBlob: round1(greenBlobCells / Math.max(1, gw * gh) * 100),
     green: pct(count.green), yellow: pct(count.yellow),
     brown: pct(count.brown), white: pct(count.white), dark: pct(count.dark),
     coverage: pct(leafPx),
@@ -195,9 +244,18 @@ function diseaseFromColours(f) {
     { id: "wilting", symptom: "dry",
       strength: (f.brown + f.yellow > 45 && f.green < 30) ? 55 : 0 },
     { id: "healthy", symptom: "green",
-      strength: f.green >= 55 && f.brown < 10 && f.yellow < 18 && f.white < 15 ? f.green * 1.5 : 0 },
+      strength: f.green >= 45 && f.brown < 10 && f.yellow < 18 && f.white < 20 ? f.green * 1.5 : 0 },
   ].sort((a, b) => b.strength - a.strength);
-  const best = evidence[0];
+  let best = evidence[0];
+  // Consistency guard: spot areas 0% + almost no brown/dark means
+  // there is NO spot evidence, so never output Leaf Spot. A mostly
+  // green leaf is healthy; yellow evidence decides otherwise.
+  if (best.id === "leaf-spot" && f.spotAreas < 2 && f.brown < 3 &&
+      f.dark < 6) {
+    best = f.yellow >= 18
+      ? evidence.find((e) => e.id === "yellow-leaf")
+      : { id: "healthy", symptom: "green", strength: Math.max(30, f.green) };
+  }
   const symptoms = [];
   if (f.brown >= 10 || f.spotAreas >= 8) symptoms.push("brown spots");
   if (f.yellow >= 18) symptoms.push("yellow leaves");
@@ -246,34 +304,46 @@ function mapModelResults(results) {
 
 // ---------- 3. Our trained crop layer + combine everything ----------
 
-// Trained by us on 420 labelled photos (see header). Feature order:
+// Trained by us on 472 labelled photos (see header). Feature order:
 // plant tomato/maize/chilli/other/top, rice paddy/maize/potato/wheat/
-// invalid/top, green/yellow/brown/white/dark/coverage/spotAreas/aspect.
+// invalid/top, green/yellow/brown/white/dark/coverage/spotAreas/aspect,
+// plant potato, edge/vedge/sat/centreGreen, thin-blade transitions
+// (row/col), broad green blob, yellow-green mix, grey std.
 const TRAINED_CROPS = ["tomato", "banana", "paddy", "chilli", "maize"];
-const TRAINED_MEAN = [0.3873,0.2473,0.1143,0.2511,0.7024,0.2402,0.0937,0.381,0.1188,0.1521,0.8936,0.3732,0.0976,0.1002,0.032,0.1127,0.5712,0.2678,0.355];
-const TRAINED_STD = [0.4465,0.3878,0.2799,0.3416,0.2964,0.4059,0.2667,0.4645,0.2801,0.3221,0.1828,0.2707,0.1294,0.1064,0.0637,0.1038,0.2242,0.2342,0.0384];
+const TRAINED_MEAN = [0.3976,0.2601,0.1187,0.2236,0.7259,0.2607,0.1052,0.4037,0.1033,0.1076,0.8714,0.3995,0.0919,0.0919,0.0313,0.1175,0.5833,0.238,0.3417,0.0047,0.3418,0.3737,0.3786,0.5039,0.5549,0.5176,0.4095,0.0577,0.1595];
+const TRAINED_STD = [0.4532,0.3975,0.2851,0.3254,0.2878,0.4144,0.2762,0.4675,0.2485,0.2563,0.2033,0.2708,0.1323,0.1125,0.0803,0.1132,0.2311,0.2206,0.0234,0.0473,0.1642,0.1269,0.1945,0.288,0.3874,0.3308,0.2826,0.0611,0.0501];
 // One row per feature, one column per crop; last row is the bias.
 const TRAINED_WEIGHTS = [
-  [0.9869,0.1218,-0.4909,-0.4137,-0.2041],
-  [-0.3067,-0.4912,0.4107,-0.1152,0.5024],
-  [-0.6835,0.2159,-0.2612,0.9137,-0.1848],
-  [-0.3816,0.2216,0.3894,-0.0771,-0.1523],
-  [0.3661,-0.654,-0.2087,0.2798,0.2168],
-  [-0.1797,-0.2268,0.8912,-0.3042,-0.1806],
-  [-0.1788,0.0131,-0.6329,-0.0467,0.8453],
-  [0.7978,-0.3494,-0.7333,0.444,-0.159],
-  [-0.4959,0.6972,-0.0221,-0.0902,-0.089],
-  [-0.3194,0.0565,0.5495,-0.1336,-0.153],
-  [0.0395,-0.2944,0.1376,-0.0786,0.196],
-  [-0.2375,0.4321,-0.0186,-0.0415,-0.1345],
-  [-0.2047,0.1578,0.1581,-0.1854,0.0743],
-  [0.1623,0.7835,-0.9017,-0.1195,0.0753],
-  [-0.1291,0.0685,0.1188,-0.0161,-0.0421],
-  [0.049,0.0906,-0.0222,-0.0035,-0.1139],
-  [-0.3267,0.9801,-0.3569,-0.2109,-0.0857],
-  [0.0076,-0.1752,0.1138,-0.0207,0.0745],
-  [-0.0252,0.7692,-0.5194,-0.0585,-0.1661],
-  [0.5389,0.4427,1.2077,-1.0721,-1.1173],
+  [0.9043,-0.1697,-0.1696,-0.3833,-0.1817],
+  [-0.35,-0.1317,0.3303,-0.1167,0.2681],
+  [-0.5953,0.137,-0.4008,0.922,-0.0629],
+  [-0.3106,0.2772,0.1839,-0.1313,-0.0193],
+  [0.2383,-0.2587,0.0636,0.2524,-0.2957],
+  [-0.1608,-0.0558,0.8226,-0.3216,-0.2843],
+  [-0.1539,-0.0192,-0.683,-0.0102,0.8662],
+  [0.7698,-0.3177,-0.4453,0.4794,-0.4861],
+  [-0.4315,0.4348,-0.0551,-0.1405,0.1923],
+  [-0.4833,0.315,0.23,-0.1865,0.1247],
+  [0.266,-0.4583,0.192,-0.0521,0.0524],
+  [-0.1979,0.4569,-0.1266,-0.0693,-0.0632],
+  [-0.1432,-0.0614,0.0515,-0.1157,0.2688],
+  [0.0634,0.0728,-0.1323,-0.1018,0.0979],
+  [-0.2239,-0.0765,0.0526,-0.1447,0.3925],
+  [0.1205,-0.1147,-0.3851,-0.0941,0.4734],
+  [-0.2829,0.5356,-0.1832,-0.197,0.1275],
+  [-0.0932,0.1725,-0.1134,0.0107,0.0235],
+  [0.2463,-0.6406,0.1606,0.1185,0.1152],
+  [-0.1101,-0.0485,0.4861,-0.0169,-0.3106],
+  [-0.3954,-0.0839,0.0015,-0.0711,0.5489],
+  [-0.3063,0.0713,-0.0716,-0.1277,0.4342],
+  [-0.2822,0.4095,0.3145,-0.2088,-0.2331],
+  [0.0957,0.3642,-0.2141,0.0888,-0.3345],
+  [-0.0887,-0.2639,0.5674,-0.0687,-0.1461],
+  [0.0357,0.5514,-0.7391,-0.0389,0.1909],
+  [-0.0591,-0.4305,-0.041,0.0151,0.5156],
+  [0.1111,0.3538,-0.3673,-0.0022,-0.0954],
+  [-0.2387,0.4192,-0.1451,0.152,-0.1875],
+  [0.3704,0.1686,1.4281,-1.315,-0.6522],
 ];
 function sumScores(results, match) {
   return (Array.isArray(results) ? results : []).filter((r) => r.label.includes(match))
@@ -296,7 +366,18 @@ function trainedFeatures(features, plantResults, riceResults) {
     riceResults && riceResults[0] ? riceResults[0].score : 0,
     features.green / 100, features.yellow / 100, features.brown / 100,
     features.white / 100, features.dark / 100, features.coverage / 100,
-    features.spotAreas / 100, Math.min(features.elongation || features.aspect || 1, 3) / 3];
+    features.spotAreas / 100, Math.min(features.elongation || features.aspect || 1, 3) / 3,
+    sumScores(plantResults, "Potato"),
+    // Defaults = training means, for old/partial feature objects.
+    (features.edge === undefined ? 3.4 : features.edge) / 10,
+    Math.min(features.vedge === undefined ? 1.1 : features.vedge, 3) / 3,
+    (features.sat === undefined ? 38 : features.sat) / 100,
+    (features.centreGreen === undefined ? 50 : features.centreGreen) / 100,
+    (features.transRow === undefined ? 11 : features.transRow) / 20,
+    (features.transCol === undefined ? 10 : features.transCol) / 20,
+    (features.greenBlob === undefined ? 41 : features.greenBlob) / 100,
+    Math.min(features.yellow || 0, features.green || 0) / 100,
+    (features.gstd === undefined ? 16 : features.gstd) / 100];
 }
 // Run our trained layer: returns crop probabilities for all 5 crops.
 function trainedCropGuess(features, plantResults, riceResults) {
@@ -394,7 +475,9 @@ function leafPresenceGate(features, plantResults, riceResults) {
   const plantCorn = plantResults
     ? sumScores(plantResults, "Corn (Maize)") : 0;
   const riceCorn = riceResults ? sumScores(riceResults, "Corn___") : 0;
-  const cornAgree = plantCorn >= 0.3 && riceCorn >= 0.3;
+  const cornAgree = (plantCorn >= 0.25 && riceCorn >= 0.2) ||
+    (plantResults && plantResults[0] &&
+     plantResults[0].label.includes("Corn (Maize)") && riceCorn >= 0.15);
   const plantTop = plantResults && plantResults[0] ? plantResults[0].score : 0;
   let score = cornAgree ? 3 : 0;
   score += centreGreen >= 15 ? 3 : centreGreen >= 8 ? 2 : centreGreen >= 4 ? 1 : 0;
@@ -408,6 +491,10 @@ function leafPresenceGate(features, plantResults, riceResults) {
   // dominates the photo (face-only photos have almost no green).
   if ((f.green || 0) >= 15 && coverage >= 40) score += 3;
   if (plantTop >= 0.9 && invalid < 0.5) score += 2;     // model very sure
+  // Dry maize cob/field: yellow-brown, skin-like centre, but plant
+  // model sees Corn and photo is mostly plant colours with texture.
+  if (plantCorn >= 0.2 && coverage >= 50 && (f.yellow || 0) >= 25 &&
+      (f.edge || 0) >= 4 && invalid < 0.5) score += 3;
   // Crop field scene (maize/paddy field, low green coverage, high
   // texture): rice model Wheat score is strong, centre is not skin.
   const wheat = sumScores(riceResults, "Wheat");
@@ -471,7 +558,18 @@ function combineDetection(features, plantResults, riceResults) {
     features.yellow + "%, பழுப்பு " + features.brown + "%, வெள்ளை " +
     features.white + "%. புள்ளி பகுதிகள் " + features.spotAreas + "%.";
   // Plant part first: leaf or stem? Our trained part layer decides.
-  const partGuess = trainedPartGuess(features);
+  let partGuess = trainedPartGuess(features);
+  // Thin-blade field scene (many blade crossings, high plant
+  // coverage) is leaves/panicles, not one stem: keep leaf part.
+  if (partGuess.part === "stem" && (features.transRow || 0) >= 15 &&
+      features.coverage >= 50) {
+    partGuess = { part: "leaf", probability: partGuess.probability };
+  }
+  // Broad green leaf blob is a leaf, not a stem.
+  if (partGuess.part === "stem" && (features.greenBlob || 0) >= 35 &&
+      (features.transRow || 0) <= 11 && (features.green || 0) >= 30) {
+    partGuess = { part: "leaf", probability: partGuess.probability };
+  }
   const partPct = Math.round(partGuess.probability * 100);
   if (partGuess.part === "stem") {
     const stem = stemDiseaseFromColours(features);
@@ -482,8 +580,17 @@ function combineDetection(features, plantResults, riceResults) {
         plantResults.length && riceResults.length) {
       crop = trainedCropGuess(features, plantResults, riceResults).crop;
     }
+    // Broad-leaf guard also for stem branch: big green blob + few
+    // crossings must not be confident paddy/maize.
+    let broadStemUnsure = false;
+    if ((features.greenBlob || 0) >= 35 && (features.transRow || 0) <= 11 &&
+        (features.green || 0) >= 30 && (crop === "paddy" || crop === "maize")) {
+      crop = sumScores(plantResults, "Bell Pepper") >= 0.15 ? "chilli" : "banana";
+      broadStemUnsure = true;
+    }
     let confidence = Math.max(52, Math.min(88, Math.round(
       (stem.confidence + 45 + partGuess.probability * 45) / 2)));
+    if (broadStemUnsure) confidence = Math.min(confidence, 62);
     // Same calibration as leaf: close banana/paddy crop decision
     // (e.g. paddy field stalks) is not fully sure, cap confidence.
     let unsure = false, secondCrop = null, cropMargin = null;
@@ -494,8 +601,13 @@ function combineDetection(features, plantResults, riceResults) {
       secondCrop = ranked[1][0];
       cropMargin = Math.round((ranked[0][1] - ranked[1][1]) * 100);
       const pair = [crop, secondCrop].sort().join() === "banana,paddy";
-      unsure = cropMargin < 25 || (pair && cropMargin < 40) ||
-        partGuess.probability < 0.6;
+      unsure = broadStemUnsure || cropMargin < 25 || (pair && cropMargin < 40) ||
+        partGuess.probability < 0.6 ||
+        (crop === "banana" && sumScores(plantResults, "Tomato") +
+          sumScores(plantResults, "Corn (Maize)") +
+          sumScores(plantResults, "Bell Pepper") < 0.55 &&
+          sumScores(riceResults, "Rice___") +
+          sumScores(riceResults, "Corn___") < 0.4);
       if (unsure) confidence = Math.min(confidence, cropMargin < 10 ? 62 : 68);
     }
     return {
@@ -521,9 +633,30 @@ function combineDetection(features, plantResults, riceResults) {
     let crop = guess.crop;
     // Both AI models agree Corn (dry maize cob/leaf): trust the
     // models over yellow-brown colours that look like banana.
-    const cornAgree = sumScores(plantResults, "Corn (Maize)") >= 0.3 &&
-      sumScores(riceResults, "Corn___") >= 0.3;
+    const cornAgree = sumScores(plantResults, "Corn (Maize)") >= 0.25 &&
+      sumScores(riceResults, "Corn___") >= 0.2;
     if (cornAgree && crop !== "maize") crop = "maize";
+    // Broad-leaf guard: one big green blob + few blade crossings is
+    // a broad leaf (banana/pepper/tomato/chilli family), NOT thin
+    // paddy/maize blades. Never confident paddy/maize on broad
+    // leaves; pick the best broad crop and mark unsure. Pepper-like
+    // broad leaf with Bell Pepper model support maps to chilli.
+    const broadLeaf = (features.greenBlob || 0) >= 35 &&
+      (features.transRow || 0) <= 11 && (features.green || 0) >= 30;
+    let broadUnsure = false;
+    if (broadLeaf && (crop === "paddy" || crop === "maize") && !cornAgree) {
+      const bellPepper = sumScores(plantResults, "Bell Pepper");
+      const broadRanked = Object.entries(guess.probs)
+        .filter(([c]) => ["tomato", "banana", "chilli"].includes(c))
+        .sort((a, b) => b[1] - a[1]);
+      crop = bellPepper >= 0.15 ? "chilli" : broadRanked[0][0];
+      broadUnsure = true;
+    }
+    if (broadLeaf && crop !== "chilli" &&
+        sumScores(plantResults, "Bell Pepper") >= 0.25 &&
+        sumScores(plantResults, "Tomato") < 0.6) {
+      crop = "chilli"; broadUnsure = true;
+    }
     let diseaseId = colour.diseaseId, label = null, labelScore = 0;
     const match = { tomato: "Tomato", chilli: "Bell Pepper",
       maize: "Corn (Maize)", paddy: "Rice___" }[crop];
@@ -531,6 +664,12 @@ function combineDetection(features, plantResults, riceResults) {
     if (top) {
       diseaseId = diseaseIdFromLabel(top.label);
       label = top.label; labelScore = top.score;
+    }
+    // Disease consistency: model/colour must not say Leaf Spot when
+    // spot evidence is ~0 (pepper photo: spot 0%, green 53%).
+    if (diseaseId === "leaf-spot" && features.spotAreas < 2 &&
+        features.brown < 3 && features.dark < 6) {
+      diseaseId = features.yellow >= 18 ? "yellow-leaf" : "healthy";
     }
     const agree = diseaseId === colour.diseaseId;
     // Confidence calibration: banana has no AI model of its own, so
@@ -547,8 +686,10 @@ function combineDetection(features, plantResults, riceResults) {
     const riceSupport = sumScores(riceResults, "Rice___") +
       sumScores(riceResults, "Corn___");
     const bananaPaddyPair = [crop, secondCrop].sort().join() === "banana,paddy";
-    const unsure = !cornAgree && (margin < 0.25 || (bananaPaddyPair && margin < 0.4) ||
-      (crop === "banana" && plantSupport < 0.3 && riceSupport < 0.3));
+    const unsure = broadUnsure || (crop === "maize" &&
+      sumScores(plantResults, "Corn (Maize)") < 0.2) ||
+      (!cornAgree && (margin < 0.25 || (bananaPaddyPair && margin < 0.4) ||
+      (crop === "banana" && plantSupport < 0.3 && riceSupport < 0.3)));
     let confidence = Math.max(58, Math.min(96, Math.round(
       56 + guess.probability * 36 + (agree ? 4 : 0))));
     if (unsure) confidence = Math.min(confidence, margin < 0.1 ? 62 : 68);
@@ -559,11 +700,11 @@ function combineDetection(features, plantResults, riceResults) {
       method: "ai+colour", modelLabel: label,
       modelScore: Math.round(labelScore * 100), cropProbability: cropPct,
       unsure, secondCrop, cropMargin: Math.round(margin * 100),
-      basis_en: "Our trained crop layer (trained on 420 labelled photos, " +
+      basis_en: "Our trained crop layer (trained on 472 labelled photos, " +
         "incl. Nittin dataset + field photos) + 2 AI models detected " + crop + " leaf (" + cropPct +
         "%)" + (label ? ", " + label : ", disease from leaf colours") +
         ". " + basisEn,
-      basis_ta: "எங்கள் பயிற்சி பெற்ற பயிர் அடுக்கு (420 பெயரிடப்பட்ட " +
+      basis_ta: "எங்கள் பயிற்சி பெற்ற பயிர் அடுக்கு (472 பெயரிடப்பட்ட " +
         "புகைப்படங்களில் பயிற்சி) + 2 AI மாதிரிகள் " + crop + " இலை (" +
         cropPct + "%) கண்டறிந்தன" +
         (label ? ", " + label : ", நோய் இலை நிறங்களிலிருந்து") + ". " + basisTa,

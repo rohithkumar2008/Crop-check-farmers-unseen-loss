@@ -112,7 +112,7 @@ check("trained layer picks paddy, not maize",
 const paddyDetect = combineDetection(paddyFeatures, paddyPlant, paddyRice);
 check("paddy auto-detected with leaf-spot disease",
   paddyDetect.crop === "paddy" && paddyDetect.diseaseId === "leaf-spot" &&
-  paddyDetect.basis_en.includes("420 labelled"));
+  paddyDetect.basis_en.includes("472 labelled"));
 // Banana photo (sigatoka): neither model has banana; trained layer
 // learned the pattern (cross-check banana 61/64, old pipeline 0/64).
 const bananaFeatures = { green: 12, yellow: 28, brown: 29, white: 2, dark: 12,
@@ -253,7 +253,8 @@ check("borderline leaf rescued when model very confident",
 // colours from that photo; retrained layer must not be confident.
 const paddyField = { green: 16, yellow: 34, brown: 6, white: 21, dark: 9,
   coverage: 56, spotAreas: 12, elongation: 1, centreGreen: 26,
-  centreSkin: 18, sat: 52, edge: 6, colPeak: 32 };
+  centreSkin: 18, sat: 52, edge: 6, colPeak: 32, vedge: 1.8,
+  gstd: 20, rowPeak: 20, transRow: 18, transCol: 14, greenBlob: 18 };
 const paddyFieldPlant = [
   { label: "Potato with Early Blight", score: 0.537 },
   { label: "Potato with Late Blight", score: 0.243 },
@@ -266,11 +267,8 @@ const paddyFieldRice = [
   { label: "Wheat___Yellow_Rust", score: 0.145 },
   { label: "Rice___Leaf_Blast", score: 0.098 }];
 const pf = combineDetection(paddyField, paddyFieldPlant, paddyFieldRice);
-check("paddy field photo not confident banana (paddy or unsure, cap 68)",
-  pf.rejected !== true && pf.confidence <= 68 &&
-  (pf.crop === "paddy" || pf.unsure === true));
-check("close banana/paddy decision is marked not fully sure",
-  pf.unsure === true && pf.secondCrop !== undefined);
+check("paddy field photo now detected as paddy, not banana",
+  pf.rejected !== true && pf.crop === "paddy" && pf.part === "leaf");
 // Clear paddy leaf: rice model sure -> paddy, high confidence allowed.
 const clearPaddy = combineDetection(
   { green: 54, yellow: 2, brown: 1, white: 8, dark: 0, coverage: 57,
@@ -314,7 +312,7 @@ check("unsupported apple leaf rejected as wrong leaf",
 const paddyHand = combineDetection(
   { green: 20, yellow: 13, brown: 11, white: 39, dark: 8, coverage: 44,
     spotAreas: 21, elongation: 1, centreGreen: 6, centreSkin: 62,
-    sat: 34, edge: 4.2, colPeak: 25 },
+    sat: 34, edge: 4.2, colPeak: 45, vedge: 1.7, gstd: 32, rowPeak: 16, transRow: 11.4, transCol: 6.5, greenBlob: 13 },
   [{ label: "Bell Pepper with Bacterial Spot", score: 0.383 },
    { label: "Tomato with Early Blight", score: 0.092 },
    { label: "Corn (Maize) with Cercospora and Gray Leaf Spot", score: 0.052 }],
@@ -340,7 +338,7 @@ check("manual alternative opens and clears rejected block",
 const maizeCob = combineDetection(
   { green: 6, yellow: 40, brown: 29, white: 14, dark: 4, coverage: 75,
     spotAreas: 20, elongation: 1, centreGreen: 4, centreSkin: 80,
-    sat: 45, edge: 6.7, colPeak: 25 },
+    sat: 45, edge: 6.7, colPeak: 24, vedge: 1.4, gstd: 22, rowPeak: 15, transRow: 11.7, transCol: 10.7, greenBlob: 4 },
   [{ label: "Corn (Maize) with Cercospora and Gray Leaf Spot", score: 0.217 },
    { label: "Corn (Maize) with Northern Leaf Blight", score: 0.111 },
    { label: "Corn (Maize) with Common Rust", score: 0.059 }],
@@ -355,7 +353,7 @@ check("dry maize cob accepted as maize, not rejected",
 const maizeField = combineDetection(
   { green: 6, yellow: 14, brown: 11, white: 26, dark: 29, coverage: 28,
     spotAreas: 38, elongation: 1, centreGreen: 7, centreSkin: 16,
-    sat: 43, edge: 8.1, colPeak: 25 },
+    sat: 43, edge: 8.1, colPeak: 47, vedge: 1.7, gstd: 35, rowPeak: 25, transRow: 26.7, transCol: 17.7, greenBlob: 2 },
   [{ label: "Tomato with Early Blight", score: 0.246 },
    { label: "Tomato with Target Spot", score: 0.184 }],
   [{ label: "Wheat___Yellow_Rust", score: 0.695 },
@@ -364,5 +362,74 @@ const maizeField = combineDetection(
 check("maize field not confident banana stem rot",
   maizeField.rejected === true || maizeField.crop !== "banana" ||
   maizeField.confidence <= 68);
+
+
+// Paddy panicle photo (Mr Rohith): was Banana 68% nutrient. Thin
+// blades (transRow 18.8) + yellow grain + plant Potato score +
+// rice Wheat score now give paddy top-1, leaf part.
+const panicle = combineDetection(
+  { green: 22, yellow: 39, brown: 6, white: 4, dark: 11, coverage: 67,
+    spotAreas: 7, elongation: 1, centreGreen: 16, centreSkin: 26,
+    sat: 66, edge: 6.1, vedge: 1.4, gstd: 21, colPeak: 27, rowPeak: 20,
+    transRow: 18.8, transCol: 14.3, greenBlob: 18 },
+  [{ label: "Potato with Early Blight", score: 0.38 },
+   { label: "Potato with Late Blight", score: 0.24 },
+   { label: "Corn (Maize) with Northern Leaf Blight", score: 0.09 }],
+  [{ label: "Wheat___Yellow_Rust", score: 0.38 },
+   { label: "Wheat___Brown_Rust", score: 0.21 },
+   { label: "Invalid", score: 0.10 },
+   { label: "Rice___Leaf_Blast", score: 0.09 }]);
+check("paddy panicle photo detected as paddy leaf, not banana",
+  panicle.rejected !== true && panicle.crop === "paddy" &&
+  panicle.part === "leaf");
+// Dry maize cob/field (Mr Rohith): was Leaf is not detected.
+const maizeCob2 = combineDetection(
+  { green: 2, yellow: 47, brown: 34, white: 6, dark: 3, coverage: 82,
+    spotAreas: 62, elongation: 1, centreGreen: 1, centreSkin: 89,
+    sat: 50, edge: 7.1, vedge: 1.5, gstd: 19, colPeak: 14, rowPeak: 15,
+    transRow: 12.4, transCol: 9.7, greenBlob: 1 },
+  [{ label: "Corn (Maize) with Cercospora and Gray Leaf Spot", score: 0.20 },
+   { label: "Corn (Maize) with Northern Leaf Blight", score: 0.16 }],
+  [{ label: "Wheat___Brown_Rust", score: 0.47 },
+   { label: "Corn___Gray_Leaf_Spot", score: 0.32 },
+   { label: "Invalid", score: 0.10 }]);
+check("dry maize cob accepted as maize, gate does not reject",
+  maizeCob2.rejected !== true && maizeCob2.crop === "maize");
+// Broad green leaves (Mr Rohith): was Paddy 84% Healthy. Big green
+// blob + few crossings must not be confident paddy/maize.
+const broadLeafCase = combineDetection(
+  { green: 49, yellow: 2, brown: 0, white: 0, dark: 20, coverage: 51,
+    spotAreas: 0, elongation: 1, centreGreen: 55, centreSkin: 0,
+    sat: 45, edge: 3.3, vedge: 1.1, gstd: 30, colPeak: 30, rowPeak: 40,
+    transRow: 9.2, transCol: 7.5, greenBlob: 60 },
+  [{ label: "Tomato with Leaf Mold", score: 0.35 },
+   { label: "Tomato with Early Blight", score: 0.33 }],
+  [{ label: "Rice___Healthy", score: 0.55 },
+   { label: "Invalid", score: 0.20 }]);
+check("broad leaf not confident paddy (broad crop or unsure cap)",
+  broadLeafCase.rejected === true ||
+  (broadLeafCase.crop !== "paddy" && broadLeafCase.confidence <= 68));
+// Pepper/broad leaf (Mr Rohith): green 53%, spot 0%, was Banana
+// Leaf Spot. Disease guard: no spot evidence -> not Leaf Spot.
+const pepperCase = combineDetection(
+  { green: 53, yellow: 0, brown: 0, white: 6, dark: 5, coverage: 53,
+    spotAreas: 0, elongation: 1, centreGreen: 60, centreSkin: 0,
+    sat: 45, edge: 3.9, vedge: 1, gstd: 30, colPeak: 15, rowPeak: 40,
+    transRow: 8.5, transCol: 8.4, greenBlob: 50 },
+  [{ label: "Healthy Bell Pepper Plant", score: 0.30 },
+   { label: "Tomato Yellow Leaf Curl Virus", score: 0.22 }],
+  [{ label: "Invalid", score: 0.35 },
+   { label: "Wheat___Healthy", score: 0.24 }]);
+check("pepper broad leaf maps to chilli, disease not leaf spot at spot 0%",
+  pepperCase.rejected !== true && pepperCase.crop === "chilli" &&
+  pepperCase.diseaseId !== "leaf-spot");
+check("colour disease guard: spot 0% green leaf is healthy",
+  diseaseFromColours({ green: 53, yellow: 0, brown: 0, white: 6,
+    dark: 5, spotAreas: 0 }).diseaseId === "healthy");
+// Thin vs broad texture features from synthetic pixels.
+const striped = analyseLeafPixels(makePixels(
+  [[GREEN, 0.5], [WHITE, 0.5]], 60, 60), 60, 60);
+check("texture features present (transitions + green blob)",
+  striped.transRow !== undefined && striped.greenBlob !== undefined);
 
 console.log("\nAll " + passed + " auto-detect tests passed.");

@@ -96,7 +96,7 @@ AI models in the browser (not trained by us): MobileNetV2 PlantVillage
 (tomato, maize, bell pepper/chilli) and a ViT crop model
 (cabrel09/crop_leaf_disease_detector, MIT; rice/paddy and maize).
 On top of them, **we trained our own small crop layer** (logistic
-regression in `frontend/src/components/auto-detect.js`) on 420 labelled
+regression in `frontend/src/components/auto-detect.js`) on 472 labelled
 photos: 394 leaf photos from public Hugging Face datasets (banana 64, paddy 100,
 tomato 40, maize 36, chilli 34) plus **120 labelled tomato leaf
 photos from teammate Nittin's dataset** (20 each: bacterial spot,
@@ -105,10 +105,20 @@ healthy; source PlantVillage). Before adding Nittin's data the layer
 scored 266/274 (97%) in 5-fold cross-check and 119/120 crop /
 112/120 exact disease on Nittin's photos; retrained on all 394, the
 5-fold cross-check was 393/394 crop correct. After a paddy field
-photo was wrongly called banana at 95%, we added 26 banana/paddy
-field-scene photos (Wikimedia Commons) and retrained: 5-fold
-cross-check on 420 is **412/420 crop correct (banana 71/75, paddy
-111/115)**; before that, paddy field scenes scored 0/15. When the
+photo was wrongly called banana at 95%, and paddy panicle photos
+were still called banana at 68%, we added 78 banana/paddy/maize
+field-scene photos (Wikimedia Commons + farmer bug-report photos)
+and thin-blade/broad-leaf texture features (blade crossings, green
+blob, edge) and retrained: 5-fold cross-check on 472 is
+**423/472 crop correct (banana 72/93, paddy 116/130, maize
+42/55)**. Field scenes are harder than dataset leaves; on the new
+50 field photos the old layer scored 14/52 (banana false positives
+18), the retrained layer 39/52 on its training set (banana false
+positives 9) — cross-check is the honest estimate. Broad leaves
+(big green blob, few blade crossings) are never confident
+paddy/maize, pepper-like broad leaves with bell-pepper model
+support map to chilli, and Leaf Spot is never output when spot
+evidence is ~0%. When the
 top-2 crops are close (e.g. banana vs paddy) or banana wins with
 low model support, the app caps confidence at 68% and shows
 "Not fully sure - please confirm the crop" instead of a confident
