@@ -88,6 +88,57 @@ function applyWeather(result, weather) {
   return result;
 }
 
+
+// Step-by-step improvement plan for the detected leaf (solution advice).
+// Today / next days / check again after 7 days, in Tamil and English.
+function improvementPlan(diseaseId) {
+  const plans = {
+    "leaf-spot": {
+      en: ["Today: remove badly spotted leaves and destroy them away from the field. Do not wet the leaves while watering.",
+        "Next 2-3 days: confirm the right spray with the agriculture officer, then spray in the morning or evening if weather allows.",
+        "After 7 days: take a leaf photo again in this app and compare. New leaves should come clean."],
+      ta: ["இன்று: அதிக புள்ளி உள்ள இலைகளை அகற்றி வயலுக்கு வெளியே அழிக்கவும். நீர் பாய்ச்சும் போது இலைகளை நனைக்காதீர்கள்.",
+        "அடுத்த 2-3 நாட்கள்: சரியான மருந்தை விவசாய அலுவலரிடம் உறுதி செய்து, வானிலை சரியாக இருந்தால் காலை அல்லது மாலை தெளிக்கவும்.",
+        "7 நாட்களில்: இந்த செயலியில் மீண்டும் இலை புகைப்படம் எடுத்து ஒப்பிடவும். புதிய இலைகள் சுத்தமாக வர வேண்டும்."] },
+    "yellow-leaf": {
+      en: ["Today: check soil moisture and when fertilizer was last given. Do not give extra fertilizer blindly.",
+        "Next 2-3 days: give balanced fertilizer only as per agriculture officer advice and keep watering regular.",
+        "After 7 days: take a leaf photo again. New leaves should turn more green if nutrition is corrected."],
+      ta: ["இன்று: மண் ஈரப்பதத்தையும் கடைசியாக உரம் கொடுத்த நாளையும் சோதிக்கவும். அதிக உரம் கண்மூடித்தனமாக கொடுக்காதீர்கள்.",
+        "அடுத்த 2-3 நாட்கள்: விவசாய அலுவலர் ஆலோசனைப்படி மட்டும் சமச்சீர் உரம் கொடுத்து, நீர் பாய்ச்சலை ஒழுங்காக வைக்கவும்.",
+        "7 நாட்களில்: மீண்டும் இலை புகைப்படம் எடுக்கவும். ஊட்டச்சத்து சரியானால் புதிய இலைகள் அதிக பச்சையாக வரும்."] },
+    "wilting": {
+      en: ["Today: give water in the morning or evening near the roots. Check if the soil is dry below the surface.",
+        "Next 2-3 days: keep soil moisture steady. If wilting continues after watering, contact the agriculture officer quickly.",
+        "After 7 days: take a leaf photo again. Leaves should stand fresh, not droop."],
+      ta: ["இன்று: காலை அல்லது மாலை வேருக்கு அருகில் நீர் கொடுக்கவும். மண்ணுக்கு கீழே உலர்ந்துள்ளதா என சோதிக்கவும்.",
+        "அடுத்த 2-3 நாட்கள்: மண் ஈரப்பதத்தை நிலையாக வைக்கவும். நீர் கொடுத்தும் வாடல் தொடர்ந்தால் விவசாய அலுவலரை விரைவாக தொடர்பு கொள்ளவும்.",
+        "7 நாட்களில்: மீண்டும் இலை புகைப்படம் எடுக்கவும். இலைகள் தொங்காமல் புத்துணர்ச்சியாக நிற்க வேண்டும்."] },
+    "pest-attack": {
+      en: ["Today: check under the leaves in the morning for insects. Remove badly eaten leaves.",
+        "Next 2-3 days: confirm the correct control method with the agriculture officer before any spray.",
+        "After 7 days: take a leaf photo again. New holes should stop appearing."],
+      ta: ["இன்று: காலையில் இலைகளின் அடிப்பகுதியில் பூச்சிகள் உள்ளதா என சோதிக்கவும். மிகவும் சேதமான இலைகளை அகற்றவும்.",
+        "அடுத்த 2-3 நாட்கள்: எந்த மருந்தும் தெளிக்கும் முன் சரியான கட்டுப்பாட்டு முறையை விவசாய அலுவலரிடம் உறுதி செய்யவும்.",
+        "7 நாட்களில்: மீண்டும் இலை புகைப்படம் எடுக்கவும். புதிய ஓட்டைகள் வருவது நிற்க வேண்டும்."] },
+    "powdery-mildew": {
+      en: ["Today: remove badly white-covered leaves. Keep space between plants for air movement.",
+        "Next 2-3 days: avoid wetting leaves in the evening. Confirm treatment with the agriculture officer before spraying.",
+        "After 7 days: take a leaf photo again. White powder should not spread to new leaves."],
+      ta: ["இன்று: அதிக வெள்ளை பொடி உள்ள இலைகளை அகற்றவும். காற்று வர செடிகளுக்கு இடையில் இடம் வைக்கவும்.",
+        "அடுத்த 2-3 நாட்கள்: மாலையில் இலைகளை நனைக்காதீர்கள். தெளிக்கும் முன் சிகிச்சையை விவசாய அலுவலரிடம் உறுதி செய்யவும்.",
+        "7 நாட்களில்: மீண்டும் இலை புகைப்படம் எடுக்கவும். வெள்ளை பொடி புதிய இலைகளுக்கு பரவக்கூடாது."] },
+    "healthy": {
+      en: ["Today: no medicine needed. Continue regular watering.",
+        "Next days: check leaves once a week so small problems are caught early.",
+        "After 7 days: take a leaf photo again and confirm it stays green and healthy."],
+      ta: ["இன்று: மருந்து தேவையில்லை. வழக்கமான நீர் பாய்ச்சலை தொடரவும்.",
+        "அடுத்த நாட்கள்: வாரம் ஒரு முறை இலைகளை சோதிக்கவும், சிறிய பிரச்சினை முன்கூட்டியே தெரியும்.",
+        "7 நாட்களில்: மீண்டும் இலை புகைப்படம் எடுத்து பச்சையாக ஆரோக்கியமாக உள்ளதா என உறுதி செய்யவும்."] },
+  };
+  return plans[diseaseId] || plans["leaf-spot"];
+}
+
 // Main backend function: leaf photo symptoms in, disease result out.
 // weather is optional: frontend passes temperature/humidity/rain.
 function checkLeaf(crop, symptoms, colourPercent, weather) {
@@ -105,6 +156,9 @@ function checkLeaf(crop, symptoms, colourPercent, weather) {
   if (!best || bestScore <= 1) {
     return applyWeather({
       status: "unknown",
+      disease_id: "unknown",
+      plan_en: improvementPlan("leaf-spot").en,
+      plan_ta: improvementPlan("leaf-spot").ta,
       disease_ta: "அறிகுறிகளில் இருந்து தெளிவாக தெரியவில்லை",
       disease_en: "Not clear from symptoms",
       confidence: 30,
@@ -119,6 +173,9 @@ function checkLeaf(crop, symptoms, colourPercent, weather) {
   }
   return applyWeather({
     status: "ok",
+    disease_id: best.id,
+    plan_en: improvementPlan(best.id).en,
+    plan_ta: improvementPlan(best.id).ta,
     disease_ta: best.name_ta,
     disease_en: best.name_en,
     confidence: Math.min(95, 50 + bestScore * 10),

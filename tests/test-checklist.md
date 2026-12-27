@@ -6,6 +6,7 @@ Run from the project root:
 ```bash
 node tests/test-backend.js
 node tests/test-weather.js
+node tests/test-auto-detect.js
 ```
 
 Checks backend logic in `frontend/src/components/backend.js`: sample
@@ -19,8 +20,15 @@ name, Tamil advice, and a 7-day warning in Tamil and English.
 - [ ] Location: GPS button shows a message; sample field fallback works.
 - [ ] Satellite view: green, dry, red, and safe zones visible with percentages.
 - [ ] Tap each zone → guidance text changes.
-- [ ] Leaf check: take/upload a leaf photo → preview and colour percentages show.
-- [ ] Tap "brown spots" for tomato → result shows leaf spot disease.
+- [ ] Leaf check before photo: NO scanning animation; ready message shows.
+- [ ] Click Take Photo / Upload and select photo → only then scanning
+      starts (scan line, grid, pulse, progress %) on the actual photo.
+- [ ] After scan: crop + disease + confidence % auto-detected, farmer did
+      not select crop/symptoms manually; result opens automatically.
+- [ ] Result: solution, improvement plan (today / next days / 7-day
+      check), detection basis; wrong-crop correction chips work.
+- [ ] Offline: AI model cannot load → colour/shape result still shows
+      with honest method label, app does not break.
 - [ ] Result: Tamil disease name big, English below, solution, 7-day warning,
       officer-confirmation line.
 - [ ] History: the check appears in reports; clear button removes reports.

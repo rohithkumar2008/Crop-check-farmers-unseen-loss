@@ -283,3 +283,38 @@ html[lang="ta"] .bottom-nav .scan-btn { align-self: center; min-height: 58px; }
 html[lang="ta"] .weather-head b { line-height: 1.45; }
 html[lang="ta"] .weather-row small { font-size: 11px; line-height: 1.5; }
 html[lang="ta"] .weather-sample { line-height: 1.5; }
+
+/* Auto leaf scan: no scanning before photo; GPS-machine scan after photo */
+.scan-line, .scan-grid, .scan-pulse, .scan-progress { display: none; }
+.scan-wrap.scanning .scan-line { display: block; animation: scanMove 1.4s ease-in-out infinite alternate; }
+.scan-wrap.scanning .scan-grid { display: block; position: absolute; inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(46,230,107,.20) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg, rgba(46,230,107,.20) 0 1px, transparent 1px 34px); }
+.scan-wrap.scanning .scan-pulse { display: block; position: absolute; left: 50%; top: 46%;
+  width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%;
+  border: 2px solid rgba(46,230,107,.95); animation: scanPulse 1.2s ease-out infinite; }
+.scan-wrap.scanning .scan-progress, .scan-wrap.scanned .scan-progress {
+  display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 6px;
+  background: rgba(13,77,38,.35); }
+#scanBar { height: 100%; width: 0; background: #2ee66b; transition: width .18s linear; }
+@keyframes scanMove { from { top: 10%; } to { top: 86%; } }
+@keyframes scanPulse { from { transform: scale(.45); opacity: 1; }
+  to { transform: scale(1.9); opacity: 0; } }
+.detect-card { background: #eef8ec; border: 1.5px solid #bfe6c2; border-radius: 16px;
+  padding: 15px 16px; margin: 12px 0; color: #14532d; }
+.detect-card b { font-size: 17px; line-height: 1.45; }
+.detect-disease { font-size: 16px; font-weight: 700; margin: 5px 0; line-height: 1.5; }
+.detect-card small { color: #44543f; line-height: 1.5; }
+.detect-basis p { margin-top: 6px; }
+.correct-card summary { font-weight: 700; color: #14532d; cursor: pointer;
+  font-size: 15.5px; line-height: 1.5; padding: 2px 0 8px; }
+.plan-step { display: flex; gap: 11px; margin: 11px 0; align-items: flex-start; }
+.plan-num { flex: none; width: 27px; height: 27px; border-radius: 50%;
+  background: #1e9e4a; color: #fff; font-weight: 800; display: flex;
+  align-items: center; justify-content: center; font-size: 14px; }
+.plan-step p { color: #243528; font-size: 14.5px; line-height: 1.6; }
+html[lang="ta"] .detect-card b { font-size: 15.5px; line-height: 1.6; }
+html[lang="ta"] .detect-disease { font-size: 15px; line-height: 1.6; }
+html[lang="ta"] .plan-step p { line-height: 1.75; }
+html[lang="ta"] .correct-card summary { line-height: 1.65; }

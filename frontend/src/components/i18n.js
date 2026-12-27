@@ -62,6 +62,13 @@ const TEXT = {
     tomato: "Tomato", banana: "Banana", paddy: "Paddy", chilli: "Chilli", maize: "Maize",
     sBrown: "Brown spots", sYellow: "Yellow leaves", sWilt: "Wilting", sHoles: "Holes",
     sWhite: "White powder", sDry: "Dry leaf", sGreen: "Green & healthy",
+    readyToScan: "Ready - take a leaf photo", takeLeafPhoto: "Take a leaf photo to start",
+    scanningLeaf: "Scanning leaf...", autoDetected: "Auto detected",
+    viewResult: "View Result & Solution", correctIfWrong: "Correct only if wrong (optional)",
+    solutionTitle: "Solution - what to do now", planTitle: "Improvement plan for this leaf",
+    basisTitle: "How we detected", wrongCrop: "Wrong crop? Tap the correct crop:",
+    leafWord: "leaf", aiMethod: "AI model + leaf colour analysis",
+    colourMethod: "Leaf colour + shape analysis",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -124,6 +131,13 @@ const TEXT = {
     tomato: "தக்காளி", banana: "வாழை", paddy: "நெல்", chilli: "மிளகாய்", maize: "சோளம்",
     sBrown: "பழுப்பு புள்ளிகள்", sYellow: "மஞ்சள் இலைகள்", sWilt: "வாடல்", sHoles: "ஓட்டைகள்",
     sWhite: "வெள்ளை பொடி", sDry: "காய்ந்த இலை", sGreen: "பச்சை ஆரோக்கியம்",
+    readyToScan: "தயார் - இலை புகைப்படம் எடுக்கவும்", takeLeafPhoto: "தொடங்க இலை புகைப்படம் எடுக்கவும்",
+    scanningLeaf: "இலையை ஸ்கேன் செய்கிறது...", autoDetected: "தானாக கண்டறியப்பட்டது",
+    viewResult: "முடிவு மற்றும் தீர்வு பார்க்கவும்", correctIfWrong: "தவறாக இருந்தால் மட்டும் திருத்தவும் (விருப்பம்)",
+    solutionTitle: "தீர்வு - இப்போது என்ன செய்ய வேண்டும்", planTitle: "இந்த இலைக்கான முன்னேற்ற திட்டம்",
+    basisTitle: "எப்படி கண்டறிந்தோம்", wrongCrop: "தவறான பயிரா? சரியான பயிரை தட்டவும்:",
+    leafWord: "இலை", aiMethod: "AI மாதிரி + இலை நிற பகுப்பாய்வு",
+    colourMethod: "இலை நிறம் + வடிவ பகுப்பாய்வு",
   },
 };
 

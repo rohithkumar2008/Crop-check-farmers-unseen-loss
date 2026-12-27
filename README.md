@@ -12,10 +12,20 @@ comes mainly in Tamil with a 7-day warning if ignored.**
    diseased/stressed, dark green safe zones, health score, tap-zone guidance,
    and today's weather (temperature, humidity, rain chance) from the free
    Open-Meteo API.
-4. **Leaf Check** — smartphone camera/upload photo with preview, simple leaf
-   colour percentage check, symptom tap chips. Crops: tomato, banana,
-   paddy, chilli, maize.
-5. **Result** — disease name mainly in Tamil plus English, confidence,
+4. **Leaf Check** — no scanning before the photo. Farmer clicks Take Photo
+   or Upload from Gallery; only then scanning starts on the actual photo
+   (scan line, grid, progress %). Crop and disease are auto-detected from
+   the photo — farmer does not select tomato/banana manually (manual chips
+   are optional correction only). Detection uses a real pretrained
+   MobileNetV2 PlantVillage AI model in the browser (Transformers.js,
+   Hugging Face `onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX`,
+   no key) plus leaf colour/shape analysis; if the model cannot load
+   (offline), colour/shape analysis alone gives the result and the app
+   says so. Crops: tomato, banana, paddy, chilli, maize.
+5. **Result** — auto-detected crop and disease in Tamil plus English,
+   confidence with detection basis, solution (what to do now), a
+   step-by-step improvement plan (today / next 2-3 days / check again
+   after 7 days),
    seriousness, solution steps, weather-based spray timing advice (rain
    expected = do not spray today; high humidity = disease spreads fast,
    act today), "what happens after 7 days if ignored" warning, and an
@@ -41,6 +51,7 @@ team structure does not have one — see
 ```bash
 node tests/test-backend.js
 node tests/test-weather.js
+node tests/test-auto-detect.js
 ```
 
 See `tests/test-checklist.md` for the manual phone-view checklist.

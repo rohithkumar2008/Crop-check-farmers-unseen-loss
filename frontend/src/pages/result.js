@@ -11,6 +11,8 @@ function pageResult() {
   const mainName = LANG === "ta" ? r.disease_ta : r.disease_en;
   const subName = LANG === "ta" ? r.disease_en : r.disease_ta;
   const advice = LANG === "ta" ? r.advice_ta : r.advice_en;
+  const plan = (LANG === "ta" ? r.plan_ta : r.plan_en) || [];
+  const auto = r.auto || null;
   const warn = LANG === "ta" ? r.after_7_days_ta : r.after_7_days_en;
   app().innerHTML = `
     ${screenHead(t("resultTitle"), "share", "history")}
@@ -26,11 +28,21 @@ function pageResult() {
         <div class="sev-bar"><div class="sev-fill" style="width:${sevPct}%"></div></div>
       </div>
     </div>
+    ${auto ? `<div class="card detect-basis"><b>${t("autoDetected")}: ${t(state.crop)} ${t("leafWord")} • ${r.confidence}%</b>
+      <p class="muted">${t("basisTitle")}: ${esc(LANG === "ta" ? auto.basis_ta : auto.basis_en)}</p>
+      <p class="muted">${t("wrongCrop")}</p>
+      <div class="chips">${["tomato", "banana", "paddy", "chilli", "maize"].map((c) =>
+        `<button class="chip ${c === state.crop ? "on" : ""}" onclick="correctCrop('${c}')">${t(c)}</button>`).join("")}</div>
+    </div>` : ""}
     <div class="advice-card">
-      <div class="advice-head">${icon("leaf", 20)}<b>${LANG === "ta" ? t("adviceInTamil") : t("adviceInTamil")}</b>
+      <div class="advice-head">${icon("leaf", 20)}<b>${t("solutionTitle")}</b>
         <span class="ta-pill">தமிழ்</span></div>
       <p class="advice-text">${esc(r.advice_ta)}</p>
       ${LANG === "en" ? `<p class="advice-en">${esc(advice)}</p>` : ""}
+    </div>
+    <div class="card plan-card">
+      <div class="card-title">${t("planTitle")}</div>
+      ${plan.map((step, i) => `<div class="plan-step"><span class="plan-num">${i + 1}</span><p>${esc(step)}</p></div>`).join("")}
     </div>
     <div class="card actions-card">
       ${actionRow("scissors", "#1e9e4a", t("removeLeaves"), t("removeLeavesSub"))}
@@ -62,4 +74,16 @@ function pageResult() {
     <button class="big-btn alt" onclick="go('leaf')">${t("checkAnother")}</button>`;
   // Backend already used temperature/weather; only fetch if note missing.
   if (!r.weather_note_en) loadWeatherAdvice();
+}
+
+// Optional correction only: farmer taps correct crop, result updates.
+async function correctCrop(crop) {
+  state.crop = crop;
+  const weather = await getWeather();
+  const auto = state.result.auto;
+  const disease = SAMPLE_DATA.diseases.find((d) => d.id === state.result.disease_id);
+  state.result = checkLeaf(crop, disease ? disease.symptoms : state.symptoms,
+    state.colours, weather);
+  if (auto) { state.result.auto = auto; state.result.confidence = auto.confidence; }
+  pageResult();
 }
