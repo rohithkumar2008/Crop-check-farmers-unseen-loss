@@ -326,4 +326,13 @@ check("paddy in hand accepted, not confident banana",
   paddyHand.rejected !== true && paddyHand.confidence <= 68 &&
   (paddyHand.crop === "paddy" || paddyHand.unsure === true));
 
+// Not-detected alternative: manual check opens crop/symptom section.
+sandbox.state = { rejectedPhoto: true, manualCheck: false };
+let manualCard = { open: false, scrollIntoView() {} };
+sandbox.document = { getElementById: () => manualCard };
+sandbox.openManualCheck();
+check("manual alternative opens and clears rejected block",
+  sandbox.state.manualCheck === true &&
+  sandbox.state.rejectedPhoto === false && manualCard.open === true);
+
 console.log("\nAll " + passed + " auto-detect tests passed.");

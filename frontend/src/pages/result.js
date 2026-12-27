@@ -38,6 +38,9 @@ function pageResult() {
       <div class="chips">${["tomato", "banana", "paddy", "chilli", "maize"].map((c) =>
         `<button class="chip ${c === state.crop ? "on" : ""}" onclick="correctCrop('${c}')">${t(c)}</button>`).join("")}</div>
     </div>` : ""}
+    ${!auto && state.manualCheck ? `<div class="card detect-basis">
+      <b>${t("manualCheck")}: ${t(state.crop)}</b>
+      <p class="muted">${t("manualCheckSub")}</p></div>` : ""}
     <div class="advice-card">
       <div class="advice-head">${icon("leaf", 20)}<b>${t("solutionTitle")}</b>
         <span class="ta-pill">தமிழ்</span></div>

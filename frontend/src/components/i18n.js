@@ -86,6 +86,10 @@ const TEXT = {
     confirmCrop: "Is this crop correct? Tap the correct crop:",
     leafNotSupported: "This leaf is not detected",
     leafNotSupportedSub: "This leaf is not in our supported crops. Please take a photo of a tomato, banana, paddy, chilli or maize leaf or stem.",
+    uploadCropPhoto: "Upload Crop Photo",
+    checkManually: "Check Manually",
+    manualCheck: "Manual check",
+    manualCheckSub: "You selected the crop and symptoms yourself. This is not auto detection.",
   },
   ta: {
     farmerApp: "விவசாயி செயலி", tagline: "புத்திசாலி விவசாயம், ஆரோக்கியமான பயிர்கள்.",
@@ -172,6 +176,10 @@ const TEXT = {
     confirmCrop: "இந்த பயிர் சரியா? சரியான பயிரை தட்டவும்:",
     leafNotSupported: "இந்த இலை கண்டறியப்படவில்லை",
     leafNotSupportedSub: "இந்த இலை எங்கள் ஆதரவு பயிர்களில் இல்லை. தக்காளி, வாழை, நெல், மிளகாய் அல்லது சோள இலை அல்லது தண்டின் புகைப்படம் எடுக்கவும்.",
+    uploadCropPhoto: "பயிர் புகைப்படம் பதிவேற்றவும்",
+    checkManually: "கைமுறையாக சோதிக்கவும்",
+    manualCheck: "கைமுறை சோதனை",
+    manualCheckSub: "பயிர் மற்றும் அறிகுறிகளை நீங்களே தேர்ந்தெடுத்தீர்கள். இது தானியங்கி கண்டறிதல் அல்ல.",
   },
 };
 

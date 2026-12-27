@@ -20,6 +20,7 @@ function pageLeaf() {
   state.symptoms = [];
   state.detection = null;
   state.rejectedPhoto = false;
+  state.manualCheck = false;
   preloadPlantModel(); // load AI model in background; not scanning yet
   const hist = getHistory().slice(0, 3);
   const recent = hist.length
@@ -59,7 +60,7 @@ function pageLeaf() {
     <div class="tip-card">${icon("bulb", 26)}
       <div><b>${t("tipTitle")}</b><p>${t("tipText")}</p></div>
     </div>
-    <details class="card correct-card">
+    <details class="card correct-card" id="manualCard">
       <summary>${t("correctIfWrong")}</summary>
       <label class="lab" for="crop">${t("crop")}</label>
       <select id="crop">${CROPS.map((c) =>
@@ -258,12 +259,14 @@ async function scanPhoto(photoUrl) {
         <b>${msgTitle}</b>
         <p>${msgSub}</p>
         <button class="big-btn" onclick="openCamera()">${t("tryAgain")}</button>
-        <button class="big-btn alt" onclick="document.getElementById('photoGal').click()">${t("uploadGallery")}</button>
+        <button class="big-btn alt" onclick="document.getElementById('photoGal').click()">${t("uploadCropPhoto")}</button>
+        <button class="big-btn alt" onclick="openManualCheck()">${t("checkManually")}</button>
       </div>`;
     return;
   }
   state.detection = detection;
   state.rejectedPhoto = false;
+  state.manualCheck = false;
   state.crop = detection.crop;
   state.symptoms = detection.symptoms;
   const cropSel = document.getElementById("crop");
@@ -309,6 +312,18 @@ function leafFeaturesFromPhoto(photoUrl) {
       dark: 5, coverage: 70, elongation: 1.3, spotAreas: 15 });
     img.src = photoUrl;
   });
+}
+
+// Alternative when leaf is not detected: farmer selects crop +
+// symptoms himself. Result is clearly labelled manual check.
+function openManualCheck() {
+  state.manualCheck = true;
+  state.rejectedPhoto = false;
+  const card = document.getElementById("manualCard");
+  if (card) {
+    card.open = true;
+    card.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 async function submitLeaf() {
