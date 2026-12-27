@@ -268,9 +268,3 @@ html[lang="ta"] .bottom-nav button { font-size: 10.5px; line-height: 1.35;
 html[lang="ta"] .bottom-nav button span { overflow-wrap: break-word; }
 html[lang="ta"] .bottom-nav .scan-btn { align-self: center; min-height: 58px; }
 
-/* Weather card (temperature API), same rounded-card look. */
-.weather-card { display: flex; gap: 13px; align-items: center; background: #eef6fb;
-  border: 1px solid #d4e8f5; border-radius: 16px; padding: 13px 15px; margin: 12px 0; }
-.weather-card b { color: #14532d; font-size: 15.5px; }
-.weather-card small { display: block; color: #44543f; font-size: 13.5px; line-height: 1.55; margin-top: 3px; }
-html[lang="ta"] .weather-card small { line-height: 1.65; }

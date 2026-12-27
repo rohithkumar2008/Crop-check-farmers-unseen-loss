@@ -48,14 +48,12 @@ function pageSatellite() {
         <button class="stat-link" onclick="go('leaf')">${t("checkPlot")}</button>
       </div>
     </div>
-    ${weatherCardHtml()}
     <button class="insight-card" onclick="go('leaf')">
       <span class="insight-ic">${icon("pulse", 24)}</span>
       <span class="menu-text"><b>${t("ndviInsight")}</b>
         <small id="zoneGuide">${esc(note)} ${t("tapZone")}</small></span>
       <span class="chev">›</span>
     </button>`;
-  loadWeatherCard();
 }
 function tapZone(key) {
   const guide = { healthy: t("zoneHealthy"), dry: t("zoneDry"),

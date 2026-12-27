@@ -32,7 +32,6 @@ function pageResult() {
       <p class="advice-text">${esc(r.advice_ta)}</p>
       ${LANG === "en" ? `<p class="advice-en">${esc(advice)}</p>` : ""}
     </div>
-    ${weatherCardHtml()}
     <div class="card actions-card">
       ${actionRow("scissors", "#1e9e4a", t("removeLeaves"), t("removeLeavesSub"))}
       ${actionRow("spray", "#1c7ed6", t("sprayGuide"), t("sprayGuideSub"))}
@@ -58,5 +57,4 @@ function pageResult() {
     <div id="expertBox"></div>
     <p class="officer-line">${icon("shield", 17)} ${t("officerLine")}</p>
     <button class="big-btn alt" onclick="go('leaf')">${t("checkAnother")}</button>`;
-  loadWeatherCard();
 }
